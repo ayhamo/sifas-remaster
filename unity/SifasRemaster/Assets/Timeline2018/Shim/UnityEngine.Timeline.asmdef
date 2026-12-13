@@ -1,0 +1,5 @@
+{
+    "name": "UnityEngine.Timeline",
+    "references": ["Unity.Timeline", "Timeline2018Base"],
+    "autoReferenced": false
+}

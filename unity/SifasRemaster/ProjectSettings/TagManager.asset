@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 2
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - 
+  - 
+  - UIEffect
+  - UIEffectOverlay
+  - 
+  - 
+  - 
+  - 
+  - LowStructure
+  - ProjectionEffect
+  - Character
+  - Structure
+  - Background
+  - Effect
+  - OverlayEffect
+  - Invisible
+  - GameUI
+  - Wipe
+  - GameParticle
+  - TutorialGuide
+  - Display
+  - PanelLED
+  - SkillCutin
+  - SkillCutinWipe
+  - DebugTool
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0

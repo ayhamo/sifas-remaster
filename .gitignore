@@ -1,0 +1,26 @@
+# Unity
+unity/SifasRemaster/[Ll]ibrary/
+unity/SifasRemaster/[Tt]emp/
+unity/SifasRemaster/[Oo]bj/
+unity/SifasRemaster/[Ll]ogs/
+unity/SifasRemaster/[Uu]ser[Ss]ettings/
+unity/SifasRemaster/*.csproj
+unity/SifasRemaster/*.sln
+# builds and game data (never commit these)
+unity/Build*/
+.il2cpp/
+/library/
+/Arcade*/
+*.unity3d
+*.awb
+*.acb
+*.hca
+hca_key.txt
+# generated D3D11 shaders (made from your own bundles)
+unity/SifasRemaster/Assets/ShadersD3DInc/
+unity/SifasRemaster/Assets/ShadersD3DInc.meta
+unity/SifasRemaster/Assets/Resources/ShadersD3D/
+unity/SifasRemaster/Assets/Resources/ShadersD3D.meta
+# Python
+__pycache__/
+.venv/

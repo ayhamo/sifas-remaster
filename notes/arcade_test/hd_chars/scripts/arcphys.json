@@ -1,0 +1,17 @@
+{
+  "about": "Arcade outfit physics overrides (ArcSwing default mode, no -arcswing on the command line). Every arcade outfit runs the arcade physics, as ll3.exe does for all 648 (no per-costume table there). Outfits listed on: false stay rigid; units listed in rigid stay rigid. reason: why (verify-all 2026-11-27, physwork/round3/outfit_mesh_chest.md; round 3 verify/recheck9.md; arcade viewer captures 2026-12-08, notes/overnight/agents_1208/rig.md). Copy next to the outfit folders: <Build>/ArcadeOutfits/arcphys.json.",
+  "outfits": {
+    "c6_d016": {
+      "on": true,
+      "reason": "simulated (rig 2026-12-08): the arcade viewer (live 90001, Maki card 60161, follow camera, 4 sides) shows the same kneel at 122.4-122.6 s: the raised thigh in front of the skirt with the pink lining showing, the skirt draped on the thigh; ours with physics matches it; rigid cut the thigh through the skirt (was held rigid 2026-11-28, agent R)"
+    },
+    "c8_d008": {
+      "on": true,
+      "reason": "simulated (rig 2026-12-08): the arcade viewer (live 90001, Hanayo card 80081) shows the same front skirt split and lift with the gold underside at 78.65-78.70 s and 122.40 s; the grey 'lining' was our outline hull on the translucent type-2 tulle (the arcade draws no outline for type-2 materials, olhook capture; fixed in ArcHd.cs)"
+    },
+    "c102_d101": {
+      "on": true,
+      "reason": "simulated (rcam 2026-12-08): the arcade shows the same strip. The arcade viewer's own camera was hooked (olhook VS cb0, Free orbit, still for the whole song) and the arcade drawn meshes from a rawpost trace of the same run project onto its video exactly. Our frames rendered with that camera at the pose-matched calls 2641-2653 (our 43.93-44.15 s) show the grey plaid/frill strip behind the raised LEFT thigh in the same place and shape as the arcade frames, with the default recollide and with -arcswingrecollide 0 (rcam.md)"
+    }
+  }
+}

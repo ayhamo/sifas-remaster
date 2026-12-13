@@ -1,0 +1,4 @@
+<linker>
+  <assembly fullname="UnityEngine.Timeline" preserve="all"/>
+  <assembly fullname="Timeline2018Base" preserve="all"/>
+</linker>
