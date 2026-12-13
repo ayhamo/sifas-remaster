@@ -8,7 +8,7 @@ or bash (Linux).
 
 | Input | Used for |
 |---|---|
-| A PC dump of the arcade game *~after school ACTIVITY~* (the folder with `ll3.exe`, `live/`, `chr/`, `stage/`, `sound/music.awb`) | Everything under `Arcade*` |
+| A PC dump of the arcade game *\~after school ACTIVITY\~* (the folder with `ll3.exe`, `live/`, `chr/`, `stage/`, `sound/music.awb`) | Everything under `Arcade*` |
 | A clone of [alfarell/love-live-sif-pc](https://github.com/alfarell/love-live-sif-pc) (MIT) | Its `repository/tools` modules read the arcade `.pac`, `.bmar` and texture formats |
 | The SIFAC MV Viewer by YumeGipsu (from loveliveradio.ca) | Its `data/catalog.json` lists the songs and every outfit. `run/engine_tables.txt`, a table dump the viewer writes while running, feeds the song defaults |
 | SIFAS game data: the `asset_a_en.db`, `masterdata.db` and `dictionary_en_*.db` databases and the asset packs (the game is closed, so this means a community mirror) | `library/` |

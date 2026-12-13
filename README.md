@@ -1,8 +1,8 @@
 # SIFAS Remaster
 
 A fan-made PC and Linux player for the 3D music videos of *Love Live! School Idol Festival ALL STARS* (SIFAS), with the
-option to use dances, outfits, stages and faces from the arcade game *Love Live! School Idol Festival ~after school
-ACTIVITY~*. It is built in Unity 6 (6000.3.28f1).
+option to use dances, outfits, stages and faces from the arcade game *Love Live! School Idol Festival \~after school
+ACTIVITY\~*. It is built in Unity 6 (6000.3.28f1).
 
 This repository holds the source code and every tool that was used to make the game's data. With your own copies of the
 games you can rebuild all of it: [EXPORTS.md](EXPORTS.md) lists each data folder and the script that makes it. The
