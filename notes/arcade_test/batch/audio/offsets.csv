@@ -1,0 +1,125 @@
+sifas_live,stream,offset_s,score,margin,runner_up
+10001,102,1.27,0.998,0.782,88
+10002,73,4.13,0.481,0.326,59
+10003,125,1.16,0.981,0.747,17
+10004,133,1.24,0.597,0.434,10
+10005,67,2.02,0.773,0.519,89
+10007,34,-1.25,0.667,0.452,75
+10008,116,1.38,0.706,0.603,111
+10009,4,1.92,0.674,0.494,130
+10010,38,2.59,0.480,0.356,51
+10011,74,3.51,0.673,0.438,87
+10012,84,-2.03,0.616,0.516,67
+10013,62,1.70,0.668,0.555,103
+10014,28,-0.34,0.498,0.349,45
+10016,117,2.84,0.660,0.386,57
+10017,23,1.71,0.872,0.736,60
+10021,93,-0.32,0.642,0.536,130
+10023,65,1.16,0.821,0.644,140
+10025,79,1.15,0.516,0.304,130
+10032,99,2.26,0.907,0.722,141
+10036,33,1.65,0.703,0.483,130
+10037,85,2.07,0.649,0.476,60
+10043,17,-0.15,0.902,0.617,49
+10046,88,2.53,0.651,0.504,102
+10049,129,0.09,0.764,0.622,105
+10060,104,2.01,0.474,0.232,141
+10062,113,0.25,1.005,0.774,53
+10068,32,0.17,0.541,0.301,17
+10071,24,0.32,0.597,0.449,73
+10089,115,-0.28,0.661,0.543,60
+10100,57,-0.40,0.703,0.425,117
+10122,87,2.24,0.926,0.686,74
+11001,122,-0.65,0.788,0.714,117
+11002,143,-0.20,0.848,0.418,142
+11003,77,-0.18,0.717,0.479,21
+11004,39,0.48,0.912,0.804,130
+11005,40,1.37,0.728,0.470,36
+11006,41,-0.22,0.778,0.648,45
+11007,135,0.62,0.462,0.388,117
+11008,22,0.12,0.634,0.439,17
+11009,130,1.45,0.588,0.377,117
+11010,43,0.86,0.667,0.547,103
+11011,72,-0.49,0.474,0.396,117
+11013,46,0.28,1.013,0.814,16
+11015,15,0.59,0.695,0.607,10
+11017,128,1.82,0.837,0.670,141
+11022,44,-0.68,0.902,0.651,89
+11025,136,0.62,0.993,0.812,10
+11030,108,-0.52,0.925,0.820,29
+11036,111,-0.91,0.836,0.600,17
+11042,141,0.86,0.884,0.678,104
+11044,21,0.77,0.852,0.524,77
+11046,107,-1.20,0.456,0.331,130
+11049,45,1.26,0.513,0.273,130
+11054,123,-0.43,0.864,0.762,82
+11057,58,-0.75,0.954,0.744,45
+11060,81,0.03,0.893,0.683,80
+11072,26,-1.26,0.948,0.853,117
+11079,134,-0.62,0.892,0.759,117
+11083,27,-0.83,0.821,0.677,117
+90150,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90160,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90170,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90190,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90200,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90220,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90230,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90240,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90250,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90280,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90290,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90330,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90340,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90360,112,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90380,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90390,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90400,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90410,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90450,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90470,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90480,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90490,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90500,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90510,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90520,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90530,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90540,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90550,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90560,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90570,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90580,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90590,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90600,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90620,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90630,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90640,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90680,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90690,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90700,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+90720,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91210,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91220,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91230,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91240,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91300,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91310,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91320,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91340,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91370,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91380,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91430,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91460,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91470,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91480,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91490,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91500,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91510,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91520,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91530,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91540,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91550,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91900,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91910,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91930,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)
+91940,arcade,0.0,1.0,1.0,arcade audio itself (no SIFAS song)

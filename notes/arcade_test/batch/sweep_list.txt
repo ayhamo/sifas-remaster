@@ -1,0 +1,124 @@
+10001 10001_1000103 94.0
+10002 10002_1000203 116.1
+10003 10003_1000303 121.7
+10004 10004_1000403 115.5
+10005 10005_1000503 118.2
+10007 10007_1000703 123.9
+10008 10008_1000803 121.9
+10009 10009_1000903 125.6
+10010 10010_1001003 121.0
+10011 10011_1001103 118.9
+10012 10012_1001203 108.7
+10013 10013_1001303 123.5
+10014 10014_1001403 122.8
+10016 10016_1001603 118.4
+10017 10017_1001703 123.2
+10021 10021_1002103 122.0
+10023 10023_1002303 123.1
+10025 10025_1002503 120.9
+10032 10032_1003203 110.7
+10036 10036_1003603 101.9
+10037 10037_1003703 123.3
+10043 10043_1004303 125.8
+10046 10046_1004603 112.1
+10049 10049_1004903 124.7
+10060 10060_1006003 94.0
+10062 10062_1006203 122.0
+10068 10068_1006803 114.3
+10071 10071_1007103 122.0
+10089 10089_1008903 124.0
+10100 10100_1010003 125.1
+10122 10122_1012203 125.3
+11001 11001_1100103 122.0
+11002 11002_1100203 94.1
+11003 11003_1100303 119.5
+11004 11004_1100403 123.1
+11005 11005_1100503 100.5
+11006 11006_1100603 96.5
+11007 11007_1100703 92.0
+11008 11008_1100803 115.6
+11009 11009_1100903 121.6
+11010 11010_1101003 116.6
+11011 11011_1101103 102.3
+11013 11013_1101303 103.5
+11015 11015_1101503 116.2
+11017 11017_1101703 123.5
+11022 11022_1102203 104.5
+11025 11025_1102503 116.4
+11030 11030_1103003 121.9
+11036 11036_1103603 120.9
+11042 11042_1104203 117.0
+11044 11044_1104403 109.1
+11046 11046_1104603 106.2
+11049 11049_1104903 123.2
+11054 11054_1105403 116.4
+11057 11057_1105703 103.3
+11060 11060_1106003 112.4
+11072 11072_1107203 107.9
+11079 11079_1107903 116.2
+11083 11083_1108303 111.1
+90360 <game folder>/unity/Build/ArcadeMV/90360 116.1
+90150 <game folder>/unity/Build/ArcadeMV/90150 129.1
+90170 <game folder>/unity/Build/ArcadeMV/90170 132.2
+90190 <game folder>/unity/Build/ArcadeMV/90190 107.8
+90230 <game folder>/unity/Build/ArcadeMV/90230 109.2
+90240 <game folder>/unity/Build/ArcadeMV/90240 107.0
+90280 <game folder>/unity/Build/ArcadeMV/90280 108.5
+90290 <game folder>/unity/Build/ArcadeMV/90290 129.4
+90330 <game folder>/unity/Build/ArcadeMV/90330 110.0
+90340 <game folder>/unity/Build/ArcadeMV/90340 128.2
+90380 <game folder>/unity/Build/ArcadeMV/90380 101.2
+90390 <game folder>/unity/Build/ArcadeMV/90390 90.1
+90400 <game folder>/unity/Build/ArcadeMV/90400 98.7
+90410 <game folder>/unity/Build/ArcadeMV/90410 119.1
+90450 <game folder>/unity/Build/ArcadeMV/90450 131.6
+90470 <game folder>/unity/Build/ArcadeMV/90470 123.2
+90480 <game folder>/unity/Build/ArcadeMV/90480 123.3
+90490 <game folder>/unity/Build/ArcadeMV/90490 124.1
+90500 <game folder>/unity/Build/ArcadeMV/90500 99.2
+90510 <game folder>/unity/Build/ArcadeMV/90510 97.5
+90520 <game folder>/unity/Build/ArcadeMV/90520 123.9
+90530 <game folder>/unity/Build/ArcadeMV/90530 122.8
+90540 <game folder>/unity/Build/ArcadeMV/90540 110.7
+90550 <game folder>/unity/Build/ArcadeMV/90550 115.4
+90560 <game folder>/unity/Build/ArcadeMV/90560 107.4
+90570 <game folder>/unity/Build/ArcadeMV/90570 102.6
+90580 <game folder>/unity/Build/ArcadeMV/90580 123.2
+90590 <game folder>/unity/Build/ArcadeMV/90590 110.4
+90600 <game folder>/unity/Build/ArcadeMV/90600 124.4
+90620 <game folder>/unity/Build/ArcadeMV/90620 126.0
+90630 <game folder>/unity/Build/ArcadeMV/90630 120.8
+90640 <game folder>/unity/Build/ArcadeMV/90640 129.2
+90680 <game folder>/unity/Build/ArcadeMV/90680 127.7
+90690 <game folder>/unity/Build/ArcadeMV/90690 98.5
+90700 <game folder>/unity/Build/ArcadeMV/90700 129.8
+90720 <game folder>/unity/Build/ArcadeMV/90720 126.9
+91210 <game folder>/unity/Build/ArcadeMV/91210 108.2
+91220 <game folder>/unity/Build/ArcadeMV/91220 125.6
+91230 <game folder>/unity/Build/ArcadeMV/91230 125.6
+91240 <game folder>/unity/Build/ArcadeMV/91240 122.7
+91300 <game folder>/unity/Build/ArcadeMV/91300 103.2
+91310 <game folder>/unity/Build/ArcadeMV/91310 119.4
+91320 <game folder>/unity/Build/ArcadeMV/91320 110.6
+91340 <game folder>/unity/Build/ArcadeMV/91340 107.3
+91370 <game folder>/unity/Build/ArcadeMV/91370 115.6
+91430 <game folder>/unity/Build/ArcadeMV/91430 122.9
+91460 <game folder>/unity/Build/ArcadeMV/91460 110.8
+91470 <game folder>/unity/Build/ArcadeMV/91470 119.9
+91480 <game folder>/unity/Build/ArcadeMV/91480 122.5
+91490 <game folder>/unity/Build/ArcadeMV/91490 126.3
+91500 <game folder>/unity/Build/ArcadeMV/91500 125.3
+91510 <game folder>/unity/Build/ArcadeMV/91510 125.1
+91520 <game folder>/unity/Build/ArcadeMV/91520 114.4
+91530 <game folder>/unity/Build/ArcadeMV/91530 114.2
+91540 <game folder>/unity/Build/ArcadeMV/91540 126.0
+91550 <game folder>/unity/Build/ArcadeMV/91550 124.8
+90160 <game folder>/unity/Build/ArcadeMV/90160 121.9
+90200 <game folder>/unity/Build/ArcadeMV/90200 131.2
+90220 <game folder>/unity/Build/ArcadeMV/90220 122.4
+90250 <game folder>/unity/Build/ArcadeMV/90250 100.7
+91380 <game folder>/unity/Build/ArcadeMV/91380 115.3
+91900 <game folder>/unity/Build/ArcadeMV/91900 102.0
+91910 <game folder>/unity/Build/ArcadeMV/91910 117.7
+91930 <game folder>/unity/Build/ArcadeMV/91930 125.1
+91940 <game folder>/unity/Build/ArcadeMV/91940 129.8

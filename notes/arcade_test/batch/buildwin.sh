@@ -14,7 +14,7 @@ P0=${SIFAS_DEV:?set SIFAS_DEV to this repository}
 ROOT=${SS_ROOT:-$P0}; R=$ROOT/unity/SifasRemaster
 DEST=${SS_DEST:-unity/BuildSS}; T=${SS_TAG:-ss}
 urc=0
-UNITY="D:/Program Files/Unity/6000.3.28f1/Editor/Unity.exe"
+UNITY="${UNITY:-C:/Program Files/Unity/Hub/Editor/6000.3.28f1/Editor/Unity.exe}"
 UIX=${SIFAS_DEV:?set SIFAS_DEV to this repository}/unity/Build/library/ui/export
 PROJ=$P0/.il2cpp/p_$T; OUT=$P0/.il2cpp/out_$T; LOG=$P0/.il2cpp/build_$T.log
 METHOD=BuildScript.BuildWindowsIl2cpp; [ "${MONO:-0}" = 1 ] && METHOD=BuildScript.BuildWindows

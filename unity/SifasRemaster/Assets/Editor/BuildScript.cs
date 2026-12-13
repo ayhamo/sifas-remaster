@@ -46,21 +46,8 @@ public static class BuildScript
             m.SetFloat("_LightMinLimit", 0.6f); m.SetFloat("_LightMaxLimit", 1f);
             AssetDatabase.CreateAsset(m, "Assets/Resources/Remaster/lil.mat");
         }
-        var uts = Shader.Find("UnityChanToonShader/Toon_DoubleShadeWithFeather");
-        if (uts == null) Debug.LogError("[BUILD] UTS2 shader not found");
-        else
-        {
-            var m = new Material(uts);
-            m.SetColor("_1st_ShadeColor", new Color(0.86f, 0.83f, 0.96f, 1f)); m.SetColor("_2nd_ShadeColor", new Color(0.76f, 0.73f, 0.9f, 1f));
-            m.SetFloat("_BaseColor_Step", 0.45f); m.SetFloat("_BaseShade_Feather", 0.3f);
-            m.SetFloat("_ShadeColor_Step", 0.15f); m.SetFloat("_1st2nd_Shades_Feather", 0.25f);
-            m.SetFloat("_Outline_Width", 0.8f); m.SetColor("_Outline_Color", new Color(0.35f, 0.28f, 0.32f, 1f));
-            m.SetFloat("_RimLight", 1); m.SetFloat("_RimLight_Power", 0.25f); m.SetFloat("_Is_LightColor_Base", 1);
-            m.EnableKeyword("_OUTLINE_NML");
-            AssetDatabase.CreateAsset(m, "Assets/Resources/Remaster/uts.mat");
-        }
         AssetDatabase.SaveAssets();
-        foreach (var n in new[] { "Hidden/lilToonOutline", "Hidden/ltspass_opaque", "lilToon", "UnityChanToonShader/Toon_DoubleShadeWithFeather" })
+        foreach (var n in new[] { "Hidden/lilToonOutline", "Hidden/ltspass_opaque", "lilToon" })
         {
             var s = Shader.Find(n);
             if (s == null) { Debug.Log("[BUILD] shader " + n + " NOT FOUND"); continue; }

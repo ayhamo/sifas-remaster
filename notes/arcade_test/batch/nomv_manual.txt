@@ -1,0 +1,3 @@
+# Borrowed-stage songs made by hand, outside the nomv_list.py batch (read by nomv_list.py: never listed, so never regenerated).
+# <music> <reason>
+360 Mi wa μ'sic no Mi: the no-MV proof of concept (notes/arcade_test/no_mv_test.md section 3), stage 1001601 picked by hand for its lasers, not the batch's donor match

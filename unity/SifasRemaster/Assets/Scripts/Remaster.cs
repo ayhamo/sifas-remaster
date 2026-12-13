@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Remaster PoC switch: -remaster plus|lil|uts  (no flag = Original, untouched).
+// Remaster PoC switch: -remaster plus|lil  (no flag = Original, untouched).
 //   plus: keeps every SIFAS member material and adds a light layer on top (SifasRemaster/MemberLight: soft pastel
 //         shading + stage-coloured back light + sheen), plus a bloom lift and a final grade. Faces included.
 //   lil:  body materials -> lilToon (Hidden/lilToonOutline), faces stay SIFAS.
-//   uts:  body materials -> Unity-Chan Toon Shader 2 (Toon_DoubleShadeWithFeather), faces stay SIFAS.
+//   (a third mode, uts = Unity-Chan Toon Shader 2, was removed 12-13: never in the settings, the shader is not shipped)
 // The timeline keeps writing tint/ambient/rim into the original SIFAS materials (LiveEffects holds them); this
 // component copies those values onto the replacement/overlay materials every frame, after LiveEffects.LateUpdate.
 // Extra flags: -rmgrade 0, -rmhdr 0, -rmbloom 1, -rmshade <0..1> (0.3), -rmfeather <0.01..1> (0.12), -rmsheen <0..1> (0),
-//   -rmback <0..2> (0.35), -rmshadows 0 (shadows off: plus, the real floor shadows; lil / uts, the key light's; the shadow
+//   -rmback <0..2> (0.35), -rmshadows 0 (shadows off: plus, the real floor shadows; lil, the key light's; the shadow
 //   flags are in RealShadows.cs).
 [DefaultExecutionOrder(1000)]
 public class Remaster : MonoBehaviour
@@ -61,9 +61,10 @@ public class Remaster : MonoBehaviour
     {
         var made = new Dictionary<Material, Material>();
         int rends = 0, multi = 0, faces = 0;
-        Material lilT = null, utsT = null; Shader overlay = null;
+        Material lilT = null; Shader overlay = null;
         if (Mode == "lil") { lilT = Resources.Load<Material>("Remaster/lil"); if (lilT == null) { Debug.LogError("[RM] lilToon template missing"); return; } }
-        if (Mode == "uts") { utsT = Resources.Load<Material>("Remaster/uts"); if (utsT == null) { Debug.LogError("[RM] UTS2 template missing"); return; } }
+        if (Mode == "none") return;   // HDR only: members untouched, no grade
+        if (Mode != "plus" && Mode != "lil") { Debug.LogError("[RM] unknown -remaster mode " + Mode + " (plus, lil or none)"); return; }
         if (Mode == "plus") { overlay = Resources.Load<Shader>("Shaders/RemasterMemberLight"); if (overlay == null || !overlay.isSupported) { Debug.LogError("[RM] overlay shader missing/unsupported"); return; } }
         // defaults after "looks like plastic" feedback: banded soft shade at lower strength, no sheen, softer back light
         float shade = FArg("-rmshade", 0.3f), back = FArg("-rmback", 0.35f), sheen = FArg("-rmsheen", 0f), feather = FArg("-rmfeather", 0.12f);
@@ -108,10 +109,9 @@ public class Remaster : MonoBehaviour
                 Material dst;
                 if (!made.TryGetValue(src, out dst))
                 {
-                    dst = new Material(Mode == "lil" ? lilT : utsT) { name = src.name + " (" + Mode + ")" };
+                    dst = new Material(lilT) { name = src.name + " (" + Mode + ")" };
                     var tex = src.GetTexture("_MainTex");
                     dst.SetTexture("_MainTex", tex);
-                    if (Mode == "uts") { dst.SetTexture("_1st_ShadeMap", tex); dst.SetTexture("_2nd_ShadeMap", tex); }
                     if (src.HasProperty("_CullMode")) dst.SetFloat("_Cull", src.GetFloat("_CullMode"));
                     if (src.HasProperty("_CullMode")) dst.SetFloat("_CullMode", src.GetFloat("_CullMode"));
                     made[src] = dst; pairs.Add(new Pair { src = src, dst = dst });
@@ -120,7 +120,7 @@ public class Remaster : MonoBehaviour
             }
             r.sharedMaterials = mats;
         }
-        if (Mode == "lil" || Mode == "uts")
+        if (Mode == "lil")
         {
             var go = new GameObject("RemasterKeyLight");
             key = go.AddComponent<Light>();
