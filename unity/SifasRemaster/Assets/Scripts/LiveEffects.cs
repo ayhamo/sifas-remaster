@@ -679,11 +679,13 @@ public partial class LiveEffects : MonoBehaviour
         // LiveMemberScaling: Move node at ApplyHeightScale(1 - intensity * w); t = 1 when no clip is active.
         foreach (var sc in scalings)
         {
-            // CUSTOM: not on a borrowed stage's member the arcade dance drives (the clips are timed to the donor song, not this
-            // one) nor on one hidden as "not in this song". She keeps the load-time t = 1 pose (MvPlayer ApplyScale(1)). On the
-            // song's own stage the clips are this song's and stay (audit A-14 is the borrowed case).
-            // -arcdonorscale 1 (test only): the old behaviour, donor clips on, for A/B
-            if ((ArcDance.Borrowed && !donorScaleTest && ArcDance.Drives(sc.node.transform)) || ArcDance.Hidden(sc.node.transform)) continue;
+            // CUSTOM: not on a member the arcade dance drives, nor on one hidden as "not in this song". She keeps the load-time
+            // t = 1 pose (MvPlayer ApplyScale(1)): her own height all song, as the arcade's girls keep theirs. The clips belong to
+            // the SIFAS choreography: at intensity 1 they bring a member to the base height (t = 0) for a stretch of the song.
+            // Borrowed stage: timed to the donor song (audit A-14). Song's own stage (12-13): timed to this song but not to the
+            // arcade dance, so a girl changed height mid-dance (10001: members 1 / 3 / 4 at 26.4-47.3 s, 5 / 6 / 8 at 28.8-40.4 s;
+            // Rina 0.92 grew 8 %, notes/height_1213). -arcdonorscale 1 (test only): the old behaviour, clips on, for A/B
+            if ((!donorScaleTest && ArcDance.Drives(sc.node.transform)) || ArcDance.Hidden(sc.node.transform)) continue;
             float k = 1f; bool any = false;
             foreach (var kv in Active(sc.clips, t)) { k = 1f - ((LiveMemberScalingClip)kv.Key.asset).intensity * kv.Value; any = true; }
             sc.node.ApplyHeightScale(any ? k : 1f);
