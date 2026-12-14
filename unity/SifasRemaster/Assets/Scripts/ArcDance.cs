@@ -47,7 +47,7 @@ public partial class ArcDance : MonoBehaviour
     static string DataDir()
     {
         var a = Arg("-arcade"); if (!string.IsNullOrEmpty(a) && Directory.Exists(a)) return a;
-        var d = Path.Combine(Path.GetDirectoryName(Application.dataPath), Path.Combine("Arcade", LiveId.ToString()));
+        var d = Path.Combine(GameDir.Root, Path.Combine("Arcade", LiveId.ToString()));
         return Directory.Exists(d) ? d : null;
     }
     // The MV plays the arcade's own music (no-MV songs on a borrowed stage, later the Specials): the SIFAS dance and camera were
@@ -107,6 +107,9 @@ public partial class ArcDance : MonoBehaviour
         public Transform head, armL, armR, foreL, foreR, handL, handR, rollL, rollR;
         public readonly Quaternion[] preIk = new Quaternion[8];   // ikMerge: Arm, ForeArm, Hand, ArmRoll local rotations (L, R) before Contact
         public Vector3 ctL, ctR; public bool preOk;               // ikMerge: Contact's wrist targets this frame, preIk valid
+        public Vector3 csL, csR; public float cwL, cwR;           // Contact: this frame's wrists before it and its body weights (ContactPair)
+        public int[] pairB; public bool pairOk;                   // ContactPair: .arcd rows per side (Hand, then Finger1..3 per finger), v5 lengths present
+        public readonly Vector3[] pairJ = new Vector3[40]; public readonly bool[] pairJOk = new bool[2];   // ContactPair: this frame's arcade finger joints per side x finger x 4
         public float handSepAmt;   // HandSep: current eased separation of the two wrists (m)
         public double sepT = -1.0; // HandSep: dance time of the last update
         public readonly float[] bodyW = new float[2];   // Contact: largest body-anchor weight of each arcade wrist this frame (BodyW)
@@ -949,6 +952,7 @@ public partial class ArcDance : MonoBehaviour
     static Vector3 WristOf(Member m, int s) { return m.vFrame == Time.frameCount ? DrawnHand(m, s) : (s == 0 ? m.handL : m.handR).position; }
     void Contact(Member m, int i0, int i1, float a, double t)
     {
+        m.preOk = false;
         if (m.head == null || m.armL == null || m.armR == null || m.foreL == null || m.foreR == null || m.handL == null || m.handR == null) return;
         Vector3 aL = Lp(m.anc, i0, i1, a, 5, 3), aR = Lp(m.anc, i0, i1, a, 5, 4);
         var aA = m.cA;   // the member's scratch arrays (no allocation per member per frame); Target / BodyW only read them
@@ -981,13 +985,109 @@ public partial class ArcDance : MonoBehaviour
         var tr = ArmT(m);
         for (int k = 0; k < 8; k++) m.preIk[k] = tr[k] != null ? tr[k].localRotation : Quaternion.identity;
         m.ctL = tL; m.ctR = tR; m.preOk = true;
-        if (wl > 0f) ArmTo(m, 0, tL);
-        if (wr > 0f) ArmTo(m, 1, tR);
+        m.csL = sL; m.csR = sR; m.cwL = wl; m.cwR = wr;
+    }
+    // Contact, second half: the arm solves, after ContactPair has seen every member's targets
+    void ContactApply(Member m, double t, float pwL, float pwR)
+    {
+        Vector3 tL = m.ctL, tR = m.ctR, sL = m.csL, sR = m.csR; float wl = m.cwL, wr = m.cwR;
+        if (wl > 0f || pwL > 0f) ArmTo(m, 0, tL);
+        if (wr > 0f || pwR > 0f) ArmTo(m, 1, tR);
         if (diag && t >= m.contactNext)
         {
             m.contactNext = t + 0.5;
-            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "[ARCIK] t={0:F2} m{1} L w={2:F2} move={3:F3} miss={4:F3} | R w={5:F2} move={6:F3} miss={7:F3}",
-                t, m.slot, wl, (tL - sL).magnitude, (WristOf(m, 0) - tL).magnitude, wr, (tR - sR).magnitude, (WristOf(m, 1) - tR).magnitude));
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "[ARCIK] t={0:F2} m{1} L w={2:F2} pair={8:F2} move={3:F3} miss={4:F3} | R w={5:F2} pair={9:F2} move={6:F3} miss={7:F3}",
+                t, m.slot, wl, (tL - sL).magnitude, (WristOf(m, 0) - tL).magnitude, wr, (tR - sR).magnitude, (WristOf(m, 1) - tR).magnitude, pwL, pwR));
+        }
+    }
+    // CUSTOM (12-14, notes/reports_1214/height.md): a hand touching another girl's hand (two-girl heart, 90600 120-123 s).
+    // Contact moves each wrist by the offset of the SIFAS body from the arcade's (head / chest / hips / own other hand), and two
+    // girls' bodies are off by different amounts (Hanayo's heart wrist 23 cm from her head, weight 0.92: moved 2.8 cm up;
+    // Kotori's 34 cm, weight 0.20: 0.5 cm), so hands that touch in the arcade came 2.1 cm apart. Where the ARCADE hands touch,
+    // the two wrists take the mean of their two Contact moves, so they keep the arcade's offset from each other (arcade
+    // outfits move neither: nothing changes there). Touch = the arcade's own finger surfaces: the joints rebuilt as SurfGap does
+    // (arcKnuckle x Hand bind length, then the v5 bind dir x length per segment, on this frame's arcade deltas), on the arcade
+    // wrist anchors in arcade metres, centre-line distance of the 15 x 15 finger segments minus both arcRad radii. Weight 1 at a
+    // gap <= 0, fading to 0 at pairFade: over all 106 multi-girl songs (notes/reports_1214/height_tools/gap_dist.py, 205,779
+    // cross-girl hand samples) the gap is bimodal, touches peak at -0.75 cm and their density meets the background at the
+    // histogram's minimum, +0.50..+0.75 cm; the fade ends at its low edge, 0.5 cm. -arcpair 0: off (A/B).
+    static readonly bool pairOn = FArg("-arcpair", 1f) > 0f;
+    static readonly float pairFade = 0.005f, pairReach = 0.35f;   // reach: wrists farther apart than two hands + fingers (2 x 15.5 cm) + radii cannot touch
+    readonly List<Vector3> pairD = new List<Vector3>(); readonly List<float> pairW = new List<float>();
+    static bool PairJoints(Member m, int s)
+    {
+        if (m.pairB == null)
+        {
+            m.pairB = new int[2 * 16]; m.pairOk = true;
+            for (int ss = 0; ss < 2; ss++)
+                for (int j = 0; j < 16; j++)
+                {
+                    string n = j == 0 ? sides[ss] + "Hand" : sides[ss] + "Hand" + fingers[(j - 1) / 3] + ((j - 1) % 3 + 1);
+                    int b = System.Array.FindIndex(m.bones, x => x.name == n);
+                    m.pairB[ss * 16 + j] = b;
+                    if (b < 0 || m.bones[b].t == null || m.bones[b].len <= 0f) m.pairOk = false;   // before v5 / a bone the SIFAS model lacks: no touch test
+                }
+        }
+        if (!m.pairOk) return false;
+        var hb = m.bones[m.pairB[s * 16]]; var w = Lp(m.anc, m.ci0, m.ci1, m.ca, 5, 3 + s);
+        for (int f = 0; f < 5; f++)
+        {
+            var k = arcKnuckle[f]; if (s == 1) k.x = -k.x;
+            var v = hb.cur * (hb.len * k); int i = (s * 5 + f) * 4; m.pairJ[i] = w + v;
+            for (int j = 1; j <= 3; j++) { var b = m.bones[m.pairB[s * 16 + 1 + f * 3 + j - 1]]; v += b.len * (b.cur * b.dir); m.pairJ[i + j] = w + v; }
+        }
+        return true;
+    }
+    // arcade finger surface gap (m) between hand s of m and hand q of o (this frame's PairJoints)
+    static float PairGap(Member m, int s, Member o, int q)
+    {
+        float best = float.MaxValue;
+        for (int f = 0; f < 5; f++) for (int j = 0; j < 3; j++)
+        {
+            int ia = (s * 5 + f) * 4 + j; float ra = arcRad[f * 3 + j] / 100f;
+            for (int g = 0; g < 5; g++) for (int k = 0; k < 3; k++)
+            {
+                int ib = (q * 5 + g) * 4 + k;
+                best = Mathf.Min(best, SegSeg(m.pairJ[ia], m.pairJ[ia + 1], o.pairJ[ib], o.pairJ[ib + 1]) - ra - arcRad[g * 3 + k] / 100f);
+            }
+        }
+        return best;
+    }
+    void ContactPair()
+    {
+        int n = members.Count; pairD.Clear(); pairW.Clear();
+        for (int i = 0; i < 2 * n; i++) { pairD.Add(Vector3.zero); pairW.Add(0f); }
+        if (!pairOn) return;
+        foreach (var m in members) { m.pairJOk[0] = m.pairJOk[1] = false; }
+        for (int i = 0; i < n; i++)
+        {
+            var m = members[i]; if (m.anc == null || !m.preOk) continue;
+            for (int j = i + 1; j < n; j++)
+            {
+                var o = members[j]; if (o.anc == null || !o.preOk) continue;
+                for (int s = 0; s < 2; s++) for (int q = 0; q < 2; q++)
+                {
+                    Vector3 am = Lp(m.anc, m.ci0, m.ci1, m.ca, 5, 3 + s), ao = Lp(o.anc, o.ci0, o.ci1, o.ca, 5, 3 + q);
+                    if ((am - ao).sqrMagnitude > pairReach * pairReach) continue;
+                    if (!m.pairJOk[s]) { if (!PairJoints(m, s)) continue; m.pairJOk[s] = true; }
+                    if (!o.pairJOk[q]) { if (!PairJoints(o, q)) continue; o.pairJOk[q] = true; }
+                    float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, pairFade, PairGap(m, s, o, q)));
+                    if (w <= 0f) continue;
+                    Vector3 cm = s == 0 ? m.ctL - m.csL : m.ctR - m.csR, co = q == 0 ? o.ctL - o.csL : o.ctR - o.csR;
+                    pairD[2 * i + s] += w * (co - cm); pairW[2 * i + s] += w;
+                    pairD[2 * j + q] += w * (cm - co); pairW[2 * j + q] += w;
+                }
+            }
+        }
+        for (int i = 0; i < n; i++)
+        {
+            var m = members[i];
+            for (int s = 0; s < 2; s++)
+            {
+                float w = pairW[2 * i + s]; if (w <= 0f) continue;
+                var d = pairD[2 * i + s] * (0.5f / Mathf.Max(1f, w));
+                if (s == 0) m.ctL += d; else m.ctR += d;
+            }
         }
     }
 
@@ -2062,7 +2162,7 @@ public partial class ArcDance : MonoBehaviour
 
     static string BakeCachePath(string cacheFile)   // main thread (Application.dataPath)
     {
-        var root = Path.GetDirectoryName(Application.dataPath);   // player: the exe's folder; editor: the project folder
+        var root = GameDir.Root;   // player: the exe's folder; editor: the project folder
         if (Application.isEditor) return Path.Combine(root, "Library", "BakeCache", Path.GetFileName(Path.GetDirectoryName(cacheFile)), Path.GetFileName(cacheFile));
         // player: <exe>/BakeCache, or %LOCALAPPDATA%\SifasRemaster\BakeCache when the exe folder cannot be written (user 12-09
         // audit, ship.md #5: under Program Files every write failed and the hands were baked again at every load)
@@ -2085,12 +2185,16 @@ public partial class ArcDance : MonoBehaviour
         roll.t.rotation = arm.t.rotation * Quaternion.AngleAxis(armRollK[s] * tw + armRollC[s], ua) * (Quaternion.Inverse(arm.rest) * roll.rest);
     }
 
+    bool[] ldTd = new bool[0], ldFd = new bool[0]; string[] ldS = new string[0];   // LateUpdate: per-member diag state between its two passes
     void LateUpdate()
     {
         if (director == null) return;
         double t = director.time;
-        foreach (var m in members)
+        int nm = members.Count;
+        if (ldTd.Length < nm) { ldTd = new bool[nm]; ldFd = new bool[nm]; ldS = new string[nm * 4]; }
+        for (int mi = 0; mi < nm; mi++)
         {
+            var m = members[mi];
             if (m.bakeEv != null) { m.bakeEv.WaitOne(); m.bakeEv.Close(); m.bakeEv = null; }   // BakeHands still running: wait once
             double fr = (t + Offset) * m.fps;
             if (fr < 0) fr = 0; if (fr > m.frames - 1) fr = m.frames - 1;
@@ -2131,6 +2235,17 @@ public partial class ArcDance : MonoBehaviour
             LegSpacing(m, i0, i1, a);
             m.preOk = false;
             if (m.anc != null) Contact(m, i0, i1, a, t);
+            ldTd[mi] = td; ldFd[mi] = fd; ldS[mi * 4] = sif; ldS[mi * 4 + 1] = sifR; ldS[mi * 4 + 2] = fsL; ldS[mi * 4 + 3] = fsR;
+        }
+        // every member's Contact targets are known: hands on another girl's hand share their moves (ContactPair), then the rest
+        // of the chain runs per member as before
+        ContactPair();
+        for (int mi = 0; mi < nm; mi++)
+        {
+            var m = members[mi]; int i0 = m.ci0, i1 = m.ci1; float a = m.ca; double fr = (t + Offset) * m.fps;
+            if (fr < 0) fr = 0; if (fr > m.frames - 1) fr = m.frames - 1;
+            bool td = ldTd[mi], fd = ldFd[mi]; string sif = ldS[mi * 4], sifR = ldS[mi * 4 + 1], fsL = ldS[mi * 4 + 2], fsR = ldS[mi * 4 + 3];
+            if (m.preOk) ContactApply(m, t, pairW.Count > 2 * mi ? pairW[2 * mi] : 0f, pairW.Count > 2 * mi + 1 ? pairW[2 * mi + 1] : 0f);
             // finger fixes are hand-local (a wrist move that keeps the hand's rotation does not change them), so they go first and
             // the hand-gap check sees the final fingers; the twist bones come after every IK move of Arm / ForeArm
             if (fingerClear > 0f) { FingerClear(m, 0, i0, i1, a); FingerClear(m, 1, i0, i1, a); }

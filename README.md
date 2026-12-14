@@ -1,6 +1,6 @@
 # SIFAS Remaster
 
-A fan-made PC and Linux player for the 3D music videos of *Love Live! School Idol Festival ALL STARS* (SIFAS), with the
+A fan-made PC, Linux and macOS player for the 3D music videos of *Love Live! School Idol Festival ALL STARS* (SIFAS), with the
 option to use dances, outfits, stages and faces from the arcade game *Love Live! School Idol Festival \~after school
 ACTIVITY\~*. It is built in Unity 6 (6000.3.28f1).
 
@@ -15,13 +15,14 @@ Not affiliated with KLab, Bushiroad, SEGA, Sunrise or Lantis. All game content b
 | Path | What it is |
 |---|---|
 | `unity/SifasRemaster/` | The Unity project: player, song select, settings, the arcade dance and outfit port, physics, the downloader |
-| `unity/SifasRemaster/Assets/Editor/BuildScript.cs` | Batch-mode builds: Windows (IL2CPP) and Linux (IL2CPP, OpenGL) |
+| `unity/SifasRemaster/Assets/Editor/BuildScript.cs` | Batch-mode builds: Windows (IL2CPP), Linux (IL2CPP, OpenGL) and macOS (Mono, Metal) |
 | `tools/arcade/` | Exporters that turn the arcade game's files into the data folders the player reads (dances, faces, outfits, stages, songs), and the PS4 costume converter |
 | `notes/arcade_test/`, `notes/arcade_stage/`, `notes/arcade_shading/`, `notes/audio_hca/`, ... | The rest of the exporters and batch scripts, and the hand-made lists they read |
 | `vendor/sifas-mv-poc/` | The SIFAS pipeline: fetches MV bundles, audio and UI from a SIFAS asset mirror and builds `library/` |
 | `tools/d3d11/` | `gen_d3d_shaders.py` translates the game's GLSL shaders to HLSL for Direct3D 11, and `texdecode/` is the native ETC / crunch texture decoder |
 | `tools/lyrics/` | Lyrics pipeline: fetch from public sources, fit the timing to the song, check it |
 | `notes/linux/` | Linux build in Docker and a headless smoke test |
+| `notes/macos/` | macOS build script, run on a Mac |
 | `notes/arcade_test/batch/buildwin.sh` | Windows build script |
 | `notes/lyrics/` | How the lyrics were made (`REPORT.md`) and where each song's lyrics came from (`sources.csv`). No lyrics text |
 
@@ -61,13 +62,21 @@ Linux player (Docker, Unity's Linux IL2CPP editor image). The one-time licence s
 DEST=unity/BuildLinux bash notes/linux/buildlinux.sh
 ```
 
+macOS player (on a Mac, Unity 6000.3.28f1 with Mac Build Support (Mono); untested so far). It builds `SifasRemaster.app`
+into the game folder; `notes/macos/README.md` has the steps.
+
+```bash
+bash notes/macos/build_on_mac.sh <game folder>
+```
+
 The build takes its UI fonts and animations from the library's UI export (`library/ui/export`), so the library has to exist
 first.
 
 ## Running
 
 Put the player in the game folder next to `library/` and the arcade data folders, then start `SifasRemaster.exe` (Windows)
-or `SifasRemaster_Linux.x86_64` (Linux, also on Steam Deck as a non-Steam game with Proton off).
+or `SifasRemaster_Linux.x86_64` (Linux, also on Steam Deck as a non-Steam game with Proton off), or open
+`SifasRemaster.app` (macOS) from the game folder.
 
 ## Licence
 

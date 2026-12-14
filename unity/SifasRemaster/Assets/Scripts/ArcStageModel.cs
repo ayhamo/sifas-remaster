@@ -69,7 +69,7 @@ public class ArcStageModel : MonoBehaviour
     // the folder of the arcade stage exports: -arcstagedir, else <exe dir>/ArcadeStages
     public static string StagesRoot
     {
-        get { var dir = ArcDance.Arg("-arcstagedir"); return string.IsNullOrEmpty(dir) ? Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArcadeStages") : dir; }
+        get { var dir = ArcDance.Arg("-arcstagedir"); return string.IsNullOrEmpty(dir) ? Path.Combine(GameDir.Root, "ArcadeStages") : dir; }
     }
     public static string DirOf(string id) { return Path.Combine(StagesRoot, id); }
     // the deck's stage picker: an arcade stage plays when its model export is there (show.json and the song's cues_<live>.json

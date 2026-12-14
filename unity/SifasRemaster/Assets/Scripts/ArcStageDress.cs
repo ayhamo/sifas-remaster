@@ -43,7 +43,7 @@ public class ArcStageDress : MonoBehaviour
         if (illumRead) return;
         illumRead = true;
         var dir = ArcDance.Arg("-arcstagedir");
-        if (string.IsNullOrEmpty(dir)) dir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArcadeStages");
+        if (string.IsNullOrEmpty(dir)) dir = Path.Combine(GameDir.Root, "ArcadeStages");
         var f = Path.Combine(dir, "dress_illum.json");
         if (!File.Exists(f)) { Debug.Log("[ARCSTAGE] no " + f + ": no outfit illumination (gen/dress_illum.py)"); return; }
         var j = JsonUtility.FromJson<IllumFile>(File.ReadAllText(f));

@@ -6,7 +6,7 @@ is "not supported". This tool reads each Shader object (UnityPy), rebuilds its S
 GLSL variant (Unity hlslcc output) back to HLSL. Each pass gets one CGPROGRAM whose multi_compile groups come from the
 variants' keyword sets; each variant's vertex / fragment code goes to its own include file (deduplicated by content),
 picked by an #if chain on the keywords. The generated shaders are named "SifasD3D/<game name>"; ShaderFixer swaps a
-material to that shader on D3D. GL never uses them (#pragma only_renderers d3d11).
+material to that shader on D3D and on Metal (macOS player, 12-13). GL never uses them (#pragma only_renderers d3d11 metal).
 
 usage (the project venv, which has UnityPy):
   .venv/Scripts/python.exe -I gen_d3d_shaders.py <out Assets dir> <bundle or dir> [<bundle or dir> ...]
@@ -486,7 +486,7 @@ def gen_pass(shader_name, pi, ps, progs, inc_dir, inc_rel, report):
             else: t.append(('#if ' if i == 0 else '#elif ') + cond)
             t.append('#include "%s"' % inc)
         t.append('#endif'); return t
-    body = ['CGPROGRAM', '#pragma vertex vert', '#pragma fragment frag', '#pragma target 4.0', '#pragma only_renderers d3d11'] + pragmas
+    body = ['CGPROGRAM', '#pragma vertex vert', '#pragma fragment frag', '#pragma target 4.0', '#pragma only_renderers d3d11 metal'] + pragmas
     body += ['#define glsl_mod(x, y) ((x) - (y) * floor((x) / (y)))'] + st + uni_decl + GL_CONV
     body += ['#if defined(SHADER_STAGE_VERTEX)'] + chain(chain_v) + ['#elif defined(SHADER_STAGE_FRAGMENT)'] + chain(chain_f) + ['#endif', 'ENDCG']
     report.append('  %s pass %d: %d variants, keyword groups %s' % (shader_name, pi, len(variants), ' | '.join(' '.join(gr) for gr in groups) or '-'))

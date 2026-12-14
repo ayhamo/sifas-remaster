@@ -110,15 +110,19 @@ public static class BuildScript
         // Desktop OpenGL first: retarget.py relabels the game's GLES3 shader programs as GLCore, so they run unmodified.
         // Direct3D11 stays as a fallback (run with -force-d3d11, uses the SifasMV stand-in shaders).
         // Linux (SteamOS, user 12-13): OpenGL Core only (Vulkan would not run the relabelled GLES3 programs).
+        // macOS (user 12-13): Metal only (Unity 6 has no OpenGL on macOS); the game's GLES3 programs do not run there, so
+        // ShaderFixer swaps in the HLSL translations (Resources/ShadersD3D, compiled for d3d11 and metal) and D3DTextures
+        // decodes the ETC textures (Plugins/macOS/libSifasTexDecode.dylib), as on D3D11.
         PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
         PlayerSettings.SetGraphicsAPIs(target, target == BuildTarget.StandaloneLinux64
             ? new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore }
+            : target == BuildTarget.StandaloneOSX ? new[] { UnityEngine.Rendering.GraphicsDeviceType.Metal }
             : new[] { UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore, UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 });
 
         var opts = new BuildPlayerOptions
         {
             scenes = new[] { ScenePath },
-            locationPathName = Path.Combine(outDir, target == BuildTarget.StandaloneLinux64 ? "SifasRemaster.x86_64" : "SifasRemaster.exe"),
+            locationPathName = Path.Combine(outDir, target == BuildTarget.StandaloneLinux64 ? "SifasRemaster.x86_64" : target == BuildTarget.StandaloneOSX ? "SifasRemaster.app" : "SifasRemaster.exe"),
             target = target,
             options = BuildOptions.None,
         };
@@ -144,5 +148,19 @@ public static class BuildScript
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
         PlayerSettings.SetIl2CppCompilerConfiguration(UnityEditor.Build.NamedBuildTarget.Standalone, Il2CppCompilerConfiguration.Master);
         Build(BuildTarget.StandaloneLinux64);
+    }
+
+    // macOS player (user 12-13), one universal app for Intel and Apple Silicon, built on a Mac: notes/macos/build_on_mac.sh.
+    // Mono by default; MAC_IL2CPP=1 (the script's IL2CPP=1) builds IL2CPP, which needs the IL2CPP module and Xcode on that
+    // Mac. The game folders sit next to SifasRemaster.app (GameDir.Root).
+    public static void BuildMac()
+    {
+        bool il2cpp = System.Environment.GetEnvironmentVariable("MAC_IL2CPP") == "1";
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, il2cpp ? ScriptingImplementation.IL2CPP : ScriptingImplementation.Mono2x);
+        if (il2cpp) PlayerSettings.SetIl2CppCompilerConfiguration(UnityEditor.Build.NamedBuildTarget.Standalone, Il2CppCompilerConfiguration.Master);
+        // UnityEditor.OSXStandalone.UserBuildSettings.architecture without a compile-time reference to the Mac module
+        EditorUserBuildSettings.SetPlatformSettings("Standalone", "OSXUniversal", "Architecture", "x64ARM64");
+        PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "local.SifasRemaster");
+        Build(BuildTarget.StandaloneOSX);
     }
 }

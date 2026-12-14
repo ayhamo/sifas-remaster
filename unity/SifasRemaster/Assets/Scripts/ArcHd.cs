@@ -169,7 +169,7 @@ public partial class ArcHd : MonoBehaviour
     // (PLACEHOLDER, a choice for the user: -archdhead arcade shows the arcade head, whose face has no animation data here).
     // The arcade swing-chain bones (*_DM_*, skirt / sleeve / ribbon) stay in the skeleton at bind, named as in the arcade,
     // for the physics pass to hook into later. Members already built by the -archd / Saint Snow path are left alone.
-    public static string OutfitDir { get { return Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArcadeOutfits"); } }
+    public static string OutfitDir { get { return Path.Combine(GameDir.Root, "ArcadeOutfits"); } }
     static readonly HashSet<Transform> builtSlots = new HashSet<Transform>();
 
     // Showcase sets this per MV ("member:series,...", "" = none): its own outfit picks replace the per-member saved choice,
@@ -939,7 +939,7 @@ public partial class ArcHd : MonoBehaviour
         var pre = string.Format("c{0:00}_", fileId);
         return Directory.Exists(hdDir) ? Directory.GetFiles(hdDir, pre + "*.arch").Select(f => Path.GetFileNameWithoutExtension(f).Substring(pre.Length)).OrderBy(s => s, System.StringComparer.Ordinal).ToList() : new List<string>();
     }
-    public static string HdDirOf(int live) { return Path.Combine(Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Arcade"), live.ToString()), "hd"); }
+    public static string HdDirOf(int live) { return Path.Combine(Path.Combine(Path.Combine(GameDir.Root, "Arcade"), live.ToString()), "hd"); }
     // the outfits an arcade girl (111 / 112) can wear on a song: the series of her file id there (deck, suit popup)
     public static List<string> HdOutfitsOf(int live, int girl)
     {
@@ -2174,6 +2174,7 @@ public partial class ArcHd : MonoBehaviour
     // an unseated head: the SIFAS chin then covers it as the arcade chin does). The head-weighted vertices of the body skin now
     // move with the SIFAS head by the seat, each by its share of skin weight under the arcade head (SdHeadMove), so the neck
     // meets the SIFAS chin as it does unseated; the neck-weighted vertices stay on the body.
+    static readonly bool SeatTops = ArcDance.Arg("-archdseattops") != "0";
     void SeatNeck(MeshData[] ds, float outfitScale, MeshData[] olds)
     {
         if (seat.sqrMagnitude < 1e-12f) return;
@@ -2184,9 +2185,14 @@ public partial class ArcHd : MonoBehaviour
         for (int di = 0; di < ds.Length; di++)
         {
             var d = ds[di]; if (d.skip || d.part != 0 || d.v == null || d.node >= 0) continue;
-            if ((!faceCols.Contains(d.col) || d.headX) && (d.name ?? "").IndexOf("body", System.StringComparison.OrdinalIgnoreCase) < 0) continue;   // a head extra: by name only
+            // the arcade "tops" part (choker, collar, neck band) wraps that neck: its head-weighted vertices move with it, or the
+            // neck inside it moved up and back by the seat while the band stayed, and its inner rim showed above the neck
+            // (Hanamaru d127 c17_hanamaru_MHR_topsacce, 91430 at 88.4 s: the band tilted open with her head; user report 12-14).
+            // -archdseattops 0 (A/B): the tops pieces stay on the arcade head.
+            bool tops = SeatTops && (d.name ?? "").IndexOf("tops", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if ((!faceCols.Contains(d.col) || d.headX) && !tops && (d.name ?? "").IndexOf("body", System.StringComparison.OrdinalIgnoreCase) < 0) continue;   // a head extra: by name only
             int nMoved = 0, nPart = 0; float wu;
-            MeshData nd = null, od = null;
+            MeshData nd = null, od = null; Vector3[] ov0 = null;
             for (int k = 0; k < d.nv; k++)
             {
                 var x = d.bw[k]; bool head = false;
@@ -2199,12 +2205,36 @@ public partial class ArcHd : MonoBehaviour
                 nMoved++; if (wh < 1f) nPart++;
                 if (olds != null && olds[di] != null)
                 {
-                    if (od == null) { od = olds[di].WithTri(olds[di].tri); od.v = (Vector3[])od.v.Clone(); if (od.n != null) od.n = (Vector3[])od.n.Clone(); olds[di] = od; }
+                    if (od == null) { ov0 = olds[di].v; od = olds[di].WithTri(olds[di].tri); od.v = (Vector3[])od.v.Clone(); if (od.n != null) od.n = (Vector3[])od.n.Clone(); olds[di] = od; }
                     SdHeadMove(od, k, inHead, none, Mr, w2r, out wu);
                 }
             }
-            if (nMoved > 0) Debug.Log("[ARCHD] member " + slotN + " neck: " + d.name + " " + nMoved + " head-weighted vertices moved with the seated head (" + nPart + " partly)");
+            // a tops piece moves as rigid islands: each connected part by the mean move of its vertices. Per vertex, the parts
+            // whose head weight changes across them were stretched (Mari d113 c18_Mari_BM_topsA: the brooch drawn ~20% taller)
+            int nIsl = 0;
+            if (tops && nd != null) { nIsl = RigidIslands(d.v, nd); if (od != null && ov0 != null) RigidIslands(ov0, od); }
+            if (nMoved > 0) Debug.Log("[ARCHD] member " + slotN + " neck: " + d.name + " " + nMoved + " head-weighted vertices moved with the seated head (" + nPart + " partly)" + (nIsl > 0 ? ", " + nIsl + " rigid islands" : ""));
         }
+    }
+    // Each connected part (by shared vertices of its triangles) of a moved mesh gets the mean move of its vertices: v = v0 + mean(v - v0).
+    // Returns the number of parts that moved.
+    static int RigidIslands(Vector3[] v0, MeshData m)
+    {
+        int n = m.v.Length; var par = new int[n]; for (int i = 0; i < n; i++) par[i] = i;
+        System.Func<int, int> F = null; F = i => { while (par[i] != i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+        if (m.tri != null) for (int t = 0; t + 2 < m.tri.Length; t += 3) { int a = F(m.tri[t]), b = F(m.tri[t + 1]), c = F(m.tri[t + 2]); par[b] = a; par[F(c)] = a; }
+        // vertices split at UV / normal seams share a position: welded, or every seam tore the piece apart (Mari's collar in strips)
+        var at = new Dictionary<Vector3Int, int>();
+        for (int i = 0; i < n; i++)
+        {
+            var key = new Vector3Int(Mathf.RoundToInt(v0[i].x * 1e5f), Mathf.RoundToInt(v0[i].y * 1e5f), Mathf.RoundToInt(v0[i].z * 1e5f)); int j;
+            if (at.TryGetValue(key, out j)) { int a = F(j), b = F(i); if (a != b) par[b] = a; } else at[key] = i;
+        }
+        var sum = new Dictionary<int, Vector3>(); var cnt = new Dictionary<int, int>();
+        for (int i = 0; i < n; i++) { int r = F(i); Vector3 s; sum.TryGetValue(r, out s); sum[r] = s + (m.v[i] - v0[i]); int c; cnt.TryGetValue(r, out c); cnt[r] = c + 1; }
+        int moved = 0; foreach (var kv in sum) if (kv.Value.sqrMagnitude > 1e-14f) moved++;
+        for (int i = 0; i < n; i++) { int r = F(i); m.v[i] = v0[i] + sum[r] / cnt[r]; }
+        return moved;
     }
     // Glasses on the SIFAS face (user 12-03, Chika d432 "Maid in Residence (Special Color)": the glasses sit too close to the
     // face). Every d432 outfit has a *_megane mesh, rigid on Bip001_Head; it keeps its arcade rest place in the head frame (eye
@@ -3509,6 +3539,8 @@ public partial class ArcHd : MonoBehaviour
     //    from their new rest place (HairBorneAttach).
     // Logged per cluster: [ARCHD] member N setdown ...
     const float SdLink = 0.003f, SdNear = 0.01f, SdMove = 0.06f, SdTurn = 30f, SdGain = 0.0005f, SdInTol = 0.15f, SdInGain = 0.1f, SdOff = 0.003f;
+    // TEST -archdsdtops 1: pieces of the arcade "tops" part are set down onto the SIFAS hair like hair pieces (before 12-14)
+    static readonly bool SdTops = ArcDance.Arg("-archdsdtops") == "1";
     static readonly Vector2 SdScale = new Vector2(0.8f, 1.5f);
     class SdSurf
     {
@@ -3745,6 +3777,13 @@ public partial class ArcHd : MonoBehaviour
             int cid = ++cn;
             var meshNames = cv.Select(x => x.Key).Distinct().Select(di => ds[di].name).ToArray();
             string label = "cluster " + cid + " (" + string.Join(" + ", meshNames) + ")";
+            // a piece of the arcade "tops" part (the upper garment: collar, choker, neck band; c17_hanamaru_MHR_topsacce, Maki
+            // NTT_tops, Mari BM_topsA, the maid collars) is worn on the neck, not on the hair: its head-weighted back half lies
+            // inside the arcade hair at the nape, so the fit took it for a hair piece and lifted it onto the SIFAS hair (Hanamaru
+            // d127: the choker moved 28.6 mm, a black tab stood out behind the jaw and the cut neck under it showed; user report
+            // 12-14). It stays where the arcade puts it, as with -archdhairacce keep. -archdsdtops 1 (A/B): set down as before.
+            if (!SdTops && meshNames.All(nm => (nm ?? "").IndexOf("tops", System.StringComparison.OrdinalIgnoreCase) >= 0))
+            { SdLog("[ARCHD] member " + slotN + " setdown " + label + ": " + cv.Length + " v, a tops piece (neck wear, not a hair piece): as before"); continue; }
             var hp = cv.Select(x => mHp[x.Key][x.Value]).ToArray();
             var sa = new float[cv.Length]; var cont = new List<int>(); float dHair = float.MaxValue, dSkin = float.MaxValue;
             var aH = new float[cv.Length]; var aK = new float[cv.Length];   // |distance| to the arcade hair / face-skin (2 cm when farther)

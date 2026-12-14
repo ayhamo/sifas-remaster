@@ -9,7 +9,7 @@ using UnityEngine;
 [DefaultExecutionOrder(3001)]
 public class HandCam : MonoBehaviour
 {
-    Transform hips, hand, legL, legR; bool side, back; float sgn, dist = 0.30f, drop;
+    Transform hips, hand, legL, legR; bool side, back; float sgn, dist = 0.30f, drop, elev;
 
     public static void Attach(GameObject host, Dictionary<int, Transform> memberRoots, Dictionary<int, int> memberIds)
     {
@@ -31,6 +31,10 @@ public class HandCam : MonoBehaviour
             c.back = a.Length > 2 && a[2] == "back"; float d;
             if (a.Length > 3 && float.TryParse(a[3], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d) && d > 0f) c.dist = d;
             if (a[1] == "Head") c.drop = 0.2f;
+            // [,<elevation deg>[,<aim drop m>]] (12-14, neck / choker tests): the camera raised (+) or lowered (-) by that angle
+            // about the aimed point, which sits that far below the bone (Head default 0.2)
+            if (a.Length > 4 && float.TryParse(a[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d)) c.elev = d;
+            if (a.Length > 5 && float.TryParse(a[5], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out d)) c.drop = d;
             return;
         }
     }
@@ -43,6 +47,7 @@ public class HandCam : MonoBehaviour
         var right = Vector3.ProjectOnPlane(legR.position - legL.position, Vector3.up).normalized;
         var fwd = Vector3.Cross(right, Vector3.up);
         var dir = side ? right * sgn : back ? -fwd : fwd;
+        if (elev != 0f) dir = Quaternion.AngleAxis(elev, Vector3.Cross(dir, Vector3.up).normalized) * dir;
         var at = hand.position + Vector3.down * drop;
         cam.transform.position = at + dir * dist;
         cam.transform.rotation = Quaternion.LookRotation(at - cam.transform.position, Vector3.up);

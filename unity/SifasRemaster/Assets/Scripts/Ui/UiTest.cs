@@ -87,7 +87,7 @@ public static class UiTest
 
     static IEnumerator Run(MonoBehaviour screen)
     {
-        var dir = Path.GetFullPath(Arg("-shotdir") ?? Path.Combine(Path.GetDirectoryName(Application.dataPath), "shots"));
+        var dir = Path.GetFullPath(Arg("-shotdir") ?? Path.Combine(GameDir.Root, "shots"));
         Directory.CreateDirectory(dir);
         yield return new WaitForSecondsRealtime(1.0f);
         while (pos < steps.Length && screen != null)

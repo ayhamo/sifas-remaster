@@ -109,7 +109,7 @@ public static class FaceMerge
         if (browProfiles == null)
         {
             var all = new Dictionary<int, Dictionary<int, Vector3[][]>>();
-            var file = System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Arcade"), "brow_profiles.txt");
+            var file = System.IO.Path.Combine(System.IO.Path.Combine(GameDir.Root, "Arcade"), "brow_profiles.txt");
             if (System.IO.File.Exists(file))
             {
                 var inv = System.Globalization.CultureInfo.InvariantCulture; int ln = 0;

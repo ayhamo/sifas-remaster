@@ -420,7 +420,7 @@ public static class UiDeckPopups
     // arcade's stage select lists only its group mode's rows). Empty for any other song.
     public static List<string> SifasArcStages(int liveId)
     {
-        var d = System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Arcade"), liveId.ToString());
+        var d = System.IO.Path.Combine(System.IO.Path.Combine(GameDir.Root, "Arcade"), liveId.ToString());
         if (!System.IO.Directory.Exists(d) || System.IO.File.Exists(System.IO.Path.Combine(d, "stage.txt")) || !System.IO.File.Exists(System.IO.Path.Combine(d, "offset.txt"))
             || System.IO.Directory.GetFiles(d, "*.arcc").Length == 0 || SongVocab(liveId) == null) return new List<string>();
         HashSet<string> own, show; var all = ArcStageList(liveId, out own, out show);
@@ -435,7 +435,7 @@ public static class UiDeckPopups
     public static List<string> SifasOnlyArcStages(int liveId, int group, out int ownCount, out int showCount)
     {
         ownCount = showCount = 0;
-        var d = System.IO.Path.Combine(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath), "Arcade"), liveId.ToString());
+        var d = System.IO.Path.Combine(System.IO.Path.Combine(GameDir.Root, "Arcade"), liveId.ToString());
         if (System.IO.File.Exists(System.IO.Path.Combine(d, "stage.txt"))
             || (System.IO.File.Exists(System.IO.Path.Combine(d, "offset.txt")) && System.IO.Directory.Exists(d) && System.IO.Directory.GetFiles(d, "*.arcc").Length > 0)) return new List<string>();
         var root = ArcStageModel.StagesRoot;

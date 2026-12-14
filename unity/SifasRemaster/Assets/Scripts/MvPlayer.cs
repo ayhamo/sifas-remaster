@@ -488,7 +488,7 @@ public partial class MvPlayer : MonoBehaviour
 
     void ParseArgs()
     {
-        string exeDir = Path.GetDirectoryName(Application.dataPath);
+        string exeDir = GameDir.Root;
         mvDir = MvApp.PendingMv ?? Arg("-mv") ?? Path.Combine(exeDir, "mv");
         shotDir = Path.GetFullPath(Arg("-shotdir") ?? Path.Combine(exeDir, "shots"));   // ScreenCapture needs an absolute path
         float.TryParse(Arg("-start") ?? "0", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out startAt);
@@ -619,7 +619,7 @@ public partial class MvPlayer : MonoBehaviour
         // No song select and no MV given (user 12-09 audit, ship.md #1): without library/ui the player fell through to the old
         // CLI default <exe>/mv, whose missing manifest ended the load with Application.Quit(1): the window opened and closed with
         // no word. Say where the library is looked for, then quit. A <exe>/mv folder that has its manifest still plays as before.
-        if (MvApp.PendingMv == null && Arg("-mv") == null && !File.Exists(Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "mv"), "manifest.json")))
+        if (MvApp.PendingMv == null && Arg("-mv") == null && !File.Exists(Path.Combine(Path.Combine(GameDir.Root, "mv"), "manifest.json")))
         {
             MvApp.LibraryMissing();
             yield break;
@@ -781,6 +781,7 @@ public partial class MvPlayer : MonoBehaviour
             }
             LoadMark("lineup");
         }
+        var attachByModel = new Dictionary<string, string>();   // model bundle hex -> m_suit_attach key of the position that uses it (SuitAttach)
         ArcHd.PrefetchOutfits(manifest.members.Select(x => x.member_id));   // the chosen arcade outfits load on worker threads from here (AttachOutfits builds them)
         foreach (var m in manifest.members.OrderBy(x => x.position))
         {
@@ -798,6 +799,14 @@ public partial class MvPlayer : MonoBehaviour
             if (prefab == null) { Debug.LogError("[MV] no prefab for member " + m.position); continue; }
             var model = Instantiate(prefab, slot);
             model.name = "Model";
+            // m_suit_attach colour variant ("[P]" / "[B]" / "[Y]"): the original's model with the textures of its attach table
+            // (SuitAttach.cs), before the face merge copies the head material. The swap is on the bundle's shared materials:
+            // a second position on the same model bundle with another attach (or none) would show the same colours (logged).
+            var attachKey = SuitAttach.KeyOf(m.suit_id); string otherKey;
+            if (attachByModel.TryGetValue(m.asset_path_hex, out otherKey) && otherKey != attachKey)
+                Debug.LogWarning("[SUIT] member " + m.position + " suit " + m.suit_id + ": model " + m.asset_path_hex + " is also used with attach " + (otherKey ?? "none") + ": the texture swap is on the shared materials, so both positions show the variant colours");
+            attachByModel[m.asset_path_hex] = attachKey;
+            SuitAttach.Apply(model, m.suit_id, m.position);
             var anim = model.GetComponent<Animator>() ?? model.GetComponentInChildren<Animator>();
             if (anim != null) { anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             GameObject facePrefab;

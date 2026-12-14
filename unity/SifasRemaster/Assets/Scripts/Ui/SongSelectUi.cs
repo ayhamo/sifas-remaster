@@ -26,7 +26,7 @@ public class SongSelectUi : MonoBehaviour
         public bool HasMv { get { return mvs.Count > 0; } }
         public bool arcadeOnly;   // from ArcadeMV: an arcade song SIFAS doesn't have, on a borrowed SIFAS stage
         bool? hasArcade;
-        public bool HasArcade { get { if (hasArcade == null) hasArcade = Directory.Exists(Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Arcade"), liveId.ToString())); return hasArcade.Value; } }
+        public bool HasArcade { get { if (hasArcade == null) hasArcade = Directory.Exists(Path.Combine(Path.Combine(GameDir.Root, "Arcade"), liveId.ToString())); return hasArcade.Value; } }
         // an arcade-only song: its stand-in can play (the donor MV's bundles are in the library, MvApp.StandInReady)
         public bool AnyDownloaded { get { return arcadeOnly ? mvs.Any(m => MvApp.StandInReady(m.S("dir"))) : mvs.Any(m => Directory.Exists(Path.Combine(MvApp.MvsDir, m.S("dir") ?? "-")) && File.Exists(Path.Combine(Path.Combine(MvApp.MvsDir, m.S("dir")), "manifest.json"))); } }
     }
@@ -111,7 +111,7 @@ public class SongSelectUi : MonoBehaviour
             ArcadeLineup(mv, live);
             // member_count is the arcade song's own dancers (Arcade/<live>/cNN.arcd, one per girl), not the donor's (user 12-13:
             // the 18 arcade solos, e.g. Daring!! on Takaramonos, kept the donor's 9 and never showed under the Solo filter)
-            var arcDir = Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Arcade"), live.ToString());
+            var arcDir = Path.Combine(Path.Combine(GameDir.Root, "Arcade"), live.ToString());
             int dancers = Directory.Exists(arcDir) ? Directory.GetFiles(arcDir, "c*.arcd").Length : 0;
             if (dancers > 0) raw["member_count"] = (double)dancers;
             raw["mvs"] = new List<object> { mv };

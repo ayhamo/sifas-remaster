@@ -30,7 +30,7 @@ public static class MvApp
             if (libDir != null) return libDir;
             var a = Arg("-library");
             if (!string.IsNullOrEmpty(a)) return libDir = Path.GetFullPath(a);
-            var d = new DirectoryInfo(Path.GetDirectoryName(Application.dataPath));
+            var d = new DirectoryInfo(GameDir.Root);
             for (int i = 0; i < 6 && d != null; i++, d = d.Parent)
             {
                 var p = Path.Combine(d.FullName, "library");
@@ -49,7 +49,7 @@ public static class MvApp
     // (and the editor) only log it: nobody would be there to close the box.
     public static void LibraryMissing()
     {
-        string exeDir = Path.GetDirectoryName(Application.dataPath);
+        string exeDir = GameDir.Root;
         string msg = LibraryDir.Length == 0
             ? "The MV library folder was not found.\n\nIt is looked for as a folder named \"library\" with a \"ui\" folder inside, next to the game ("
               + exeDir + ") or in one of up to 5 folders above it.\n\nMove the library folder there, or start the game with -library <folder>."
@@ -77,7 +77,7 @@ public static class MvApp
     {
         string r;
         lock (writable) if (writable.TryGetValue(sub, out r)) return r;
-        var exe = Path.Combine(Path.GetDirectoryName(Application.dataPath), sub);
+        var exe = Path.Combine(GameDir.Root, sub);
         r = exe;
         if (!CanWrite(exe))
         {
@@ -108,7 +108,7 @@ public static class MvApp
     public static string UiDataDir { get { return Path.Combine(Path.Combine(LibraryDir, "ui"), "data"); } }
     public static string MvsDir { get { return Path.Combine(Path.Combine(LibraryDir, "win"), "mvs"); } }
     // the arcade-only songs' stand-in MVs (SongSelectUi.AddArcadeOnly, tools/arcade/batch/nomv_manifest.py)
-    public static string ArcadeMvDir { get { return Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArcadeMV"); } }
+    public static string ArcadeMvDir { get { return Path.Combine(GameDir.Root, "ArcadeMV"); } }
     // an arcade-only song's stand-in MV folder can play: its manifest is there and so is every file it loads, the donor MV's
     // bundles in this library included (LibraryManager.ResolveFile). Not ready: the deck offers the donor MV's download.
     public static bool StandInReady(string dir)

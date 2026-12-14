@@ -360,7 +360,7 @@ public class MvDeckUi : MonoBehaviour
     // Arcade/song_table.json (notes/arcade_stage/gen/song_defaults.py): live -> the arcade's stage (stageFile) and outfit series
     // (costume) of the song; {} when the file is missing
     static Dictionary<int, Dictionary<string, object>> songTable;
-    static string SongTableFile { get { return Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Arcade"), "song_table.json"); } }
+    static string SongTableFile { get { return Path.Combine(Path.Combine(GameDir.Root, "Arcade"), "song_table.json"); } }
     internal static Dictionary<string, object> SongTable(int liveId)
     {
         if (songTable == null)
@@ -656,7 +656,7 @@ public class MvDeckUi : MonoBehaviour
     static List<Slot> Mapping(SongSelectUi.Song song, List<Slot> all)
     {
         if (!song.arcadeOnly) return all;
-        var dir = Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Arcade"), song.liveId.ToString());
+        var dir = Path.Combine(Path.Combine(GameDir.Root, "Arcade"), song.liveId.ToString());
         if (!Directory.Exists(dir)) return all;
         var on = all.Where(s => IsArcadeMember(s.member) || File.Exists(Path.Combine(dir, string.Format("c{0:00}.arcd", s.member)))).ToList();
         return on.Count > 0 ? on : all;
@@ -1372,7 +1372,7 @@ public class MvDeckUi : MonoBehaviour
     // to that folder (arc_members.py, from the catalogue shots). One suit per arcade outfit (ArcSuit). They show in the decks
     // of the songs that play them (SongSelectUi.AddArcadeOnly writes them into the lineup), in fixed slots (they cannot be
     // switched, and the member popup does not offer them), dressed in any of their outfits the song has (ArcOwnOf below).
-    public static string ArcadeMembersDir { get { return Path.Combine(Path.GetDirectoryName(Application.dataPath), "ArcadeMembers"); } }
+    public static string ArcadeMembersDir { get { return Path.Combine(GameDir.Root, "ArcadeMembers"); } }
     static HashSet<int> arcadeIds = new HashSet<int>();
     public static bool IsArcadeMember(int id) { LoadMembers(); return arcadeIds.Contains(id); }
     // suit id of an arcade member's outfit: 900000000 + member * 1000 + series number (d217 -> 217); no SIFAS suit is that high

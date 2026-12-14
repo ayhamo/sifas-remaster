@@ -28,7 +28,7 @@ using UnityEngine;
 public partial class ArcHd
 {
     static readonly string SdCacheMode = ArcDance.Arg("-archdsetdowncache") ?? "1";
-    const string SdCacheVer = "setdown1";
+    const string SdCacheVer = "setdown3";   // setdown2 (12-14): tops pieces stay (SdTops); setdown3: tops seated with the neck (SeatTops)
     const int SdCacheSlots = 4;
     const int SdMagic = 0x31434453;   // "SDC1"
     // what SetDownCore did, recorded while sdOut is set (ArcHd.cs) and read back from a cache file
@@ -119,7 +119,7 @@ public partial class ArcHd
     // <BakeCache root>/setdown/<outfit folder>_<root name>.m<member> (no extension; SdSlot adds the key). Main thread.
     string SdCacheFile(string dir)
     {
-        string baseDir = Application.isEditor ? Path.Combine(Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library"), "BakeCache") : MvApp.WritableDir("BakeCache");
+        string baseDir = Application.isEditor ? Path.Combine(Path.Combine(GameDir.Root, "Library"), "BakeCache") : MvApp.WritableDir("BakeCache");
         var stem = (Path.GetFileName(dir) ?? "") + "_" + root.name + ".m" + memberId;
         foreach (var c in Path.GetInvalidFileNameChars()) stem = stem.Replace(c, '_');
         return Path.Combine(Path.Combine(baseDir, "setdown"), stem.Replace('*', '_').Replace('?', '_'));
@@ -182,7 +182,7 @@ public partial class ArcHd
         var k = new SdHash();
         k.S(SdCacheVer); k.S(Application.unityVersion);
         foreach (var c in new[] { SdLink, SdNear, SdMove, SdTurn, SdGain, SdInTol, SdInGain, SdOff, SdScale.x, SdScale.y }) k.F(c);
-        k.B(HairDiffKeep);
+        k.B(HairDiffKeep); k.B(SdTops); k.B(SeatTops);
         // the outfit root and everything above it (world matrices of the nodes come from this chain)
         k.M(root.localToWorldMatrix); k.M(root.worldToLocalMatrix);
         for (var t = root; t != null; t = t.parent) { var lp = t.localPosition; var lr = t.localRotation; var ls = t.localScale; k.Arr(new[] { lp, ls }); k.Arr(new[] { lr }); }
