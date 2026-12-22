@@ -13,7 +13,7 @@ using UnityEngine;
 // API where Unity says one of the library's ETC formats is missing. -etcdecode (TEST): decode on every API.
 public static class D3DTextures
 {
-    static readonly TextureFormat[] Etc = { TextureFormat.ETC_RGB4, TextureFormat.ETC2_RGBA8, TextureFormat.ETC_RGB4Crunched, TextureFormat.ETC2_RGBA8Crunched };
+    static readonly TextureFormat[] Etc = { TextureFormat.ETC_RGB4, TextureFormat.ETC2_RGB, TextureFormat.ETC2_RGBA1, TextureFormat.ETC2_RGBA8, TextureFormat.ETC_RGB4Crunched, TextureFormat.ETC2_RGBA8Crunched };
     public static readonly bool Active = Decide();
     static bool Decide()
     {

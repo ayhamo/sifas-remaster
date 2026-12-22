@@ -112,13 +112,75 @@ public class SongSelectUi : MonoBehaviour
             // member_count is the arcade song's own dancers (Arcade/<live>/cNN.arcd, one per girl), not the donor's (user 12-13:
             // the 18 arcade solos, e.g. Daring!! on Takaramonos, kept the donor's 9 and never showed under the Solo filter)
             var arcDir = Path.Combine(Path.Combine(GameDir.Root, "Arcade"), live.ToString());
-            int dancers = Directory.Exists(arcDir) ? Directory.GetFiles(arcDir, "c*.arcd").Length : 0;
-            if (dancers > 0) raw["member_count"] = (double)dancers;
+            var dancerIds = Directory.Exists(arcDir) ? Directory.GetFiles(arcDir, "c*.arcd").Select(f => { int id; return int.TryParse(Path.GetFileNameWithoutExtension(f).Substring(1), out id) ? id : 0; }).Where(id => id > 0).ToList() : new List<int>();
+            int dancers = dancerIds.Count;
+            if (dancers > 0)
+            {
+                raw["member_count"] = (double)dancers;
+                // a slot with an HD girl (Arcade/<live>/hd/c<slot>_*.arch, ArcadeLineup) is that girl: the Saint Snow-only songs
+                // dance Sarah and Leah on stand-in slots 104 / 108, so their singers are 111 / 112, not two Aqours members
+                var hd = ArcHd.HdDirOf(live);
+                var singers = dancerIds.Select(id => Directory.Exists(hd) && Directory.GetFiles(hd, string.Format("c{0:00}_*.arch", id)).Length > 0 ? ArcHd.HdGirl(hd, id) : id).ToList();
+                raw["unit"] = ArcUnit(singers, live);
+            }
             raw["mvs"] = new List<object> { mv };
             var s = new Song { raw = raw, liveId = live, name = title, jacket = (string)raw["jacket"], chorus = (string)raw["chorus_bgm_path"], group = donor.group, arcadeOnly = true };
             s.mvs.Add(mv);
             Songs.Add(s);
         }
+    }
+
+    // CUSTOM (tester 12-19: 21 arcade songs to the filter's "Other"): an arcade-only song's unit from its own singers, not the
+    // donor's (copied with the donor's entry: always none, so every duet / trio sat in its group's cell). SIFAS's rule, read
+    // from its own songs: a unit song's lineup is exactly that unit (unit songs' original_lineup: Printemps 1 3 8, lily white
+    // 4 5 7, BiBi 2 6 9, CYaRon! 101 105 109, AZALEA 103 104 107, Guilty Kiss 102 106 108, ...); a song by another combination
+    // is unit 99 "Other" (11021 Daisuki Dattara Daijoubu!, Chika / Riko / You; 11093 BANZAI! digital trippers); solos and
+    // whole groups have none (Solo: member_count 1; the group cells). So: one singer or every member of one group -> none,
+    // the lineup of a SIFAS unit -> that unit, else -> Other (the unit object of a SIFAS unit-99 song).
+    static Dictionary<string, object> unitOther; static Dictionary<string, Dictionary<string, object>> unitByLineup;
+    static object ArcUnit(List<int> ids, int live)
+    {
+        if (unitByLineup == null)
+        {
+            unitByLineup = new Dictionary<string, Dictionary<string, object>>();
+            foreach (var x in Songs.Where(x => !x.arcadeOnly))
+            {
+                var u = x.raw.O("unit"); if (u == null) continue;
+                if ((int)u.N("id") == 99) { if (unitOther == null) unitOther = u; continue; }
+                foreach (var mv in x.mvs)
+                {
+                    var l = (mv.L("original_lineup") ?? new List<object>()).OfType<Dictionary<string, object>>().Select(r => (int)r.N("member_master_id")).Where(i => i > 0).Distinct().OrderBy(i => i).ToList();
+                    if (l.Count > 1) { var k = string.Join(",", l.Select(i => i.ToString()).ToArray()); if (!unitByLineup.ContainsKey(k)) unitByLineup[k] = u; }
+                }
+            }
+            if (unitOther == null) unitOther = new Dictionary<string, object> { { "id", 99.0 }, { "name", "Other" } };
+        }
+        var set = ids.Distinct().OrderBy(i => i).ToList();
+        string why; object res;
+        var groups = set.Select(MvDeckUi.GroupOf).Distinct().ToList();
+        Dictionary<string, object> unit;
+        if (set.Count <= 1) { res = null; why = "solo"; }
+        else if (groups.Count == 1 && groups[0] > 0 && MvDeckUi.MemberIds().Where(i => MvDeckUi.GroupOf(i) == groups[0]).OrderBy(i => i).SequenceEqual(set)) { res = null; why = "whole group " + groups[0]; }
+        else if (unitByLineup.TryGetValue(string.Join(",", set.Select(i => i.ToString()).ToArray()), out unit)) { res = unit; why = "unit " + unit.S("name"); }
+        else { res = unitOther; why = "Other"; }
+        Debug.Log("[UI] arcade song " + live + " singers " + string.Join(",", set.Select(i => i.ToString()).ToArray()) + ": " + why);
+        return res;
+    }
+
+    // CUSTOM (tester 12-16, photos of Angelic Angel / KiRa-KiRa Sensation! / Hop? Stop? Nonstop! / Yume Kataruyori): the picture
+    // of the stage an MV row plays. The game shows m_live_mv's stage (stage_thumbnail), but 6 of the 333 3D MVs load another one
+    // (rendered_stage_id = m_live_3d_asset.live_stage_master_id: 10009 1000501, 10068 1001501, 11072 1001801, 12096 1002511,
+    // 10004 1000301; the row's picture is the heart stage 1000101 or, for 10004, 1000401). Those show the played stage's own
+    // picture (thumbs/stage/<rendered id>.jpg); 11022's 1001803 has none in the game data, so it keeps the row's picture.
+    internal static string StageThumb(Dictionary<string, object> mv)
+    {
+        if (mv == null) return null;
+        var th = mv.S("stage_thumbnail");
+        if (MvSettings.OriginalUi) return th;
+        var rid = mv.S("rendered_stage_id");
+        if (rid == null || rid == mv.S("stage_id")) return th;
+        var own = "thumbs/stage/" + rid + ".jpg";
+        return File.Exists(Path.Combine(MvApp.UiDataDir, own)) ? own : th;
     }
 
     // the arcade stage an arcade-only song's deck opens on (MvDeckUi: a saved arcade stage, else, unless its own (borrowed) stage
@@ -390,7 +452,8 @@ public class SongSelectUi : MonoBehaviour
             var st = tree.Find("StageImageContainer/StageImage/StageImage");
             var last = s.mvs.Where(m => m.S("kind") != "video").OrderBy(m => m.N("position")).LastOrDefault();
             var ri = st != null ? st.GetComponent<RawImage>() : null;
-            var thumbFile = arcRandom ? null : arcSt != null ? UiDeckPopups.ArcStageThumb(arcSt) : last != null && last.S("stage_thumbnail") != null ? Path.Combine(MvApp.UiDataDir, last.S("stage_thumbnail")) : null;
+            var lastThumb = StageThumb(last);
+            var thumbFile = arcRandom ? null : arcSt != null ? UiDeckPopups.ArcStageThumb(arcSt) : lastThumb != null ? Path.Combine(MvApp.UiDataDir, lastThumb) : null;
             if (ri != null) { var tex = thumbFile != null && File.Exists(thumbFile) ? UiBuilder.LoadTexture(thumbFile) : null; ri.texture = tex; ri.enabled = tex != null; }
             if (s.arcadeOnly) Debug.Log("[UI] song panel live " + s.liveId + ": " + (arcRandom ? "random arcade stage (picked by the deck)" : arcSt != null ? "arcade stage " + arcSt + " (" + UiDeckPopups.ArcStageName(arcSt) + ")" : "borrowed stage (" + (s.raw.S("copyright") ?? "") + ")"));
             foreach (var al in new[] { "JacketContainer/Jacket/AsyncLoading", "StageImageContainer/StageImage/AsyncLoading" }) { var g = tree.Find(al); if (g != null) g.SetActive(false); }
@@ -501,13 +564,13 @@ public class SongSelectUi : MonoBehaviour
             songDel = SongButton("CustomSongDelete", "Delete", 1, () => { if (current != null) UiSongDownloads.Delete(current, this, RefreshMvButtons); });
             if (songDl == null) return;
         }
-        bool dl = !disabled && UiSongDownloads.Missing(s).Count > 0, del = !disabled && UiSongDownloads.Present(s).Count > 0;
+        int miss = disabled ? 0 : UiSongDownloads.Missing(s).Count, have = disabled ? 0 : UiSongDownloads.Present(s).Count, total = miss + have;
+        bool dl = miss > 0, del = have > 0;
         songDl.gameObject.SetActive(dl); songDel.gameObject.SetActive(del);
         // right of the Video button: the info panel has room for only one button left of it, and a partly downloaded song
         // shows both (left of Video the second one slid under the song list: Angelic Angel with 1 of 3 stages, 2026-11-18).
         // The label says how many stages each one covers when both show.
         const float w = 150f;
-        int miss = UiSongDownloads.Missing(s).Count, have = UiSongDownloads.Present(s).Count, total = miss + have;
         SetSongButton(songDl, w, dl && del ? "Get " + miss + "/" + total : "Download");
         SetSongButton(songDel, w, dl && del ? "Delete " + have : "Delete");
         PlaceRightOfVideo(songDl, 0, w); PlaceRightOfVideo(songDel, dl ? 1 : 0, w);

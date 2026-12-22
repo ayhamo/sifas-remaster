@@ -192,7 +192,7 @@ Shader "Hidden/SifasMV/Post"
             if (_FlareOn[k] < 0.5) continue;
             float2 d = i.uv - _Flare_Centers[k].xy;
             d.x *= _Flare_Settings[k].w * (_ScreenParams.x / _ScreenParams.y - 1) + 1;
-            d = pow(abs(d), _Flare_Settings[k].z);   // z = 1..6 (roundness), never 0
+            d = pow(max(abs(d), 1e-5), _Flare_Settings[k].z);   // z = 1..6 (roundness), never 0
             // y = smoothness * 5 may be 0 (a hard-edged flare): outside the ellipse the base is 0 and pow(0, 0) is NaN on
             // the GPU (exp2(0 * -inf)); there the flare adds nothing, as for every y > 0
             half fb = 1 - min(dot(d, d), 1);

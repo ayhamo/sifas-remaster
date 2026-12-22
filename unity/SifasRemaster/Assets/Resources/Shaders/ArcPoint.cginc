@@ -21,10 +21,10 @@ void ArcPointOne(float4 P4, float4 C4, float4 att, float4 dir, float4 cone, floa
     float3 C = C4.rgb * C4.w;
     float ndl = dot(N, L);
     float sp = pow(max(dot(N, normalize(L + V)), 0.0001), spec.w);
-    float k = saturate(att.y * pow(max(d - P4.w, 0.0), att.x) + att.z);
+    float k = saturate(att.y * pow(max(d - P4.w, 1e-5), att.x) + att.z);
     if (cone.y > 0.0) k *= saturate((dot(-L, dir.xyz) - cone.y) / (cone.x - cone.y));
     D += C * max(ndl, 0.0) * k;
-    S += sp * sc * C * ndl * k;
+    S += sp * sc * C * max(ndl, 0.0) * k;
 }
 // both slots; sc = the specular colour the program uses (vSpecularParamFs.rgb, x the spec map where it has one)
 void ArcPoints(float3 wp, float3 N, float3 V, float4 spec, float3 sc, inout float3 D, inout float3 S)

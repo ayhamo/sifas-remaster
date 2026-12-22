@@ -78,7 +78,7 @@ needs the donor MV's manifest in `library/win/mvs`, the catalogue and the arcade
 | `icon_card.png` | `tools/arcade/card_icons.py` |
 | `eyehinoise.txt` | `tools/arcade/batch/eyehi_export.py` |
 | `hairlinks.json`, `arcphys.json` | `hairlinks_export.py` writes the first. The second is a hand-made list of three rejected outfits. The build installs both from `notes/arcade_test/hd_chars/scripts/` |
-| `_efx/` | `tools/arcade/efx/efx_export.py` |
+| `_efx/` | `tools/arcade/efx/efx_export.py`, then `efx_ps4.py` for the Paint Memories effects (needs the PS4 version's `ef.pac` and `ef_common.pac`) |
 | `_shared/`, packing | `tools/arcade/szpack.py dedupe`, `pack`, `png` |
 
 About 160 outfits (series d151 to d153, d155, d156, d160, d303, d309, d323, d327, d350, d360, d405, d407, d409, d414, d415,

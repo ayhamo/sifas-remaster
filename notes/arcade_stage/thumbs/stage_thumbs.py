@@ -15,13 +15,13 @@ Then copy <out>/stNNN/thumb.png into unity/Build/ArcadeStages/stNNN (UiDeckPopup
 import os
 import sys
 
-sys.path[:0] = [(os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
+sys.path[:0] = [(__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
                 os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "arcade", "batch")]
 from PIL import Image  # noqa: E402
 import pac_syms  # noqa: E402
 from tex2png import decode  # noqa: E402
 
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 SIZE = (576, 324)
 TIMES = {"st113": "040.000"}   # the frame time per stage, default 010.000
 

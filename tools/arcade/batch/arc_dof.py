@@ -104,7 +104,11 @@ same = [(f, [k for g, k in seq if g == f]) for f in sorted({r[0] for r in focus}
 # far full, far k, k clamped 0..1, become the filter defaults; FUN_140141c30 enables the filter at song start). The stage is the
 # song's fixed arcade stage (live table stage field, /cat/catalog.json "stage"); 0 = picked by the player in the arcade (no
 # fixed stage: no stage line, the player then has no stage default DOF), a stage with no stNNN.pac / dofData likewise.
-STAGE = next((int(x.get("stage") or 0) for x in json.load(open("/cat/catalog.json", encoding="utf-8"))["songs"] if x.get("music") == int(M)), 0)
+if os.path.exists("/cat/catalog.json"):
+    STAGE = next((int(x.get("stage") or 0) for x in json.load(open("/cat/catalog.json", encoding="utf-8"))["songs"] if x.get("music") == int(M)), 0)
+else:   # no viewer (12-15): the inventory's stage column, which tools/arcade/inventory.py copied from that same catalog field
+    import csv
+    STAGE = next((int(r["stage"] or 0) for r in csv.DictReader(open("/o/inventory.csv", encoding="utf-8")) if int(r["music"]) == int(M)), 0)
 stage_dof, stage_why = None, "stage %d" % STAGE
 def stage_file(sid):
     """the stage id's model file (common.pac.arcade stage_datas.bin s_stage_datas, 56-byte rows: u32 id, u32 file id; one file

@@ -32,7 +32,7 @@ import struct
 import sys
 
 args = sys.argv[1:]
-TOOLS = (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")
+TOOLS = (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")
 KEEP_COPIES = "--keep-copies" in args
 if KEEP_COPIES: args.remove("--keep-copies")
 if "--tools" in args:

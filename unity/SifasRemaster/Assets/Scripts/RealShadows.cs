@@ -137,13 +137,13 @@ public class RealShadows : MonoBehaviour
         stageMode = Arg("-shadowrecv") == "stage" && stageT != null;
         if (stageMode)
         {
-            recvMat.SetFloat("_OffF", -1f); recvMat.SetFloat("_OffU", -2f);
+            recvMat.SetFloat("_OffF", -1f); recvMat.SetFloat("_OffU", -2f); recvMat.SetFloat("_StencilWrite", 64f);
             if (stageRecv.Count == 0) BuildStageReceivers();
             foreach (var kv in stageRecv) if (kv.Value != null) kv.Value.enabled = kv.Key != null && kv.Key.enabled && kv.Key.gameObject.activeInHierarchy;
         }
         else
         {
-            recvMat.SetFloat("_OffF", 0f); recvMat.SetFloat("_OffU", 0f);
+            recvMat.SetFloat("_OffF", 0f); recvMat.SetFloat("_OffU", 0f); recvMat.SetFloat("_StencilWrite", 0f);
             if (floorPlane == null)
             {
                 var plane = GameObject.CreatePrimitive(PrimitiveType.Quad);

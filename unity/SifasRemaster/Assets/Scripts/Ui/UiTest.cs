@@ -142,7 +142,8 @@ public static class UiTest
                 case "back": if (deck != null) { deck.Back(); yield break; } break;              // song select continues (re-attached below)
                 case "play": if (deck != null) { deck.Play(); yield break; } break;
                 case "dtab": if (deck != null) deck.SelectTab(int.Parse(arg)); yield return new WaitForSecondsRealtime(0.2f); break;   // deck tab 0 Custom, 1 Original (SIFAS), 2 Original Arcade
-                case "dedit": if (deck != null) deck.EditButton(); yield return new WaitForSecondsRealtime(0.3f); break;   // the EditButton of the tab (Random Costumes / SIFAS / Arcade)
+                case "dedit": if (deck != null) deck.EditButton(); yield return new WaitForSecondsRealtime(0.3f); break;
+                case "rinaview": RinaBoard.View = int.Parse(arg); yield return null; break;   // TEST: Rina-chan Board view (1 on, 2 off) under the -uitest key only   // the EditButton of the tab (Random Costumes / SIFAS / Arcade)
                 case "dmem": if (deck != null) deck.OpenMemberPopup(int.Parse(arg)); break;   // member picker for slot (0-based)
                 case "dsuit": if (deck != null) deck.OpenSuitPopup(int.Parse(arg)); break;    // suit picker for slot (0-based)
                 case "scrollend": foreach (var sr in Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None)) sr.verticalNormalizedPosition = 0f; yield return null; break;   // every scroll view to its end (the suit picker's arcade tiles)

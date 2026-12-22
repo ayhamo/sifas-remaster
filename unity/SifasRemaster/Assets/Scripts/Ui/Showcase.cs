@@ -21,16 +21,17 @@ using UnityEngine;
 public static class Showcase
 {
     class Entry { public SongSelectUi.Song song; public Dictionary<string, object> mv; }
-    static List<Entry> list; static int pos;
+    static List<Entry> list; static int pos; static bool stepping;
     // every random choice of the showcase (user 12-08, UiRandom): one generator seeded once per launch, a shuffle bag per choice
     static readonly UiRandom rnd = new UiRandom();
 
     public static bool Active { get { return list != null; } }
     public static string Status { get { return list == null ? "" : (pos + 1) + " / " + list.Count; } }
 
-    static bool Local(Dictionary<string, object> mv)
+    static bool Local(SongSelectUi.Song s, Dictionary<string, object> mv)
     {
-        var dir = mv.S("dir"); return !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(Path.Combine(MvApp.MvsDir, dir), "manifest.json"));
+        var dir = mv.S("dir"); if (string.IsNullOrEmpty(dir)) return false;
+        return s.arcadeOnly ? MvApp.StandInReady(dir) : File.Exists(Path.Combine(Path.Combine(MvApp.MvsDir, dir), "manifest.json"));
     }
 
     // false when no song of the list has an MV on disk
@@ -69,8 +70,8 @@ public static class Showcase
         {
             // the song's best stage: the last 3D stage on disk by position, which is the game's own default on the deck
             // (InitialSelectedStageIndex = LastOrDefault) and usually the song's special stage; else its video
-            var mv = s.mvs.Where(m => m.S("kind") != "video" && Local(m)).OrderBy(m => m.N("position")).LastOrDefault()
-                  ?? s.mvs.FirstOrDefault(m => m.S("kind") == "video" && Local(m));
+            var mv = s.mvs.Where(m => m.S("kind") != "video" && Local(s, m)).OrderBy(m => m.N("position")).LastOrDefault()
+                  ?? s.mvs.FirstOrDefault(m => m.S("kind") == "video" && Local(s, m));
             if (mv != null) l.Add(new Entry { song = s, mv = mv });
         }
         if (l.Count == 0) { Debug.Log("[SHOWCASE] no MV on disk in the current list"); return null; }
@@ -85,7 +86,7 @@ public static class Showcase
         return l;
     }
 
-    public static void Stop() { if (list != null) Debug.Log("[SHOWCASE] stop"); list = null; ArcHd.Override = null; ArcStageModel.DeckStage = null; ArcStageModel.DeckLive = 0; MvPlayer.ShowcaseStageFrom = null; MvPlayer.ShowcaseStageLive = 0; }
+    public static void Stop() { if (list != null) Debug.Log("[SHOWCASE] stop"); list = null; stepping = false; ArcHd.Override = null; ArcStageModel.DeckStage = null; ArcStageModel.DeckLive = 0; MvPlayer.ShowcaseStageFrom = null; MvPlayer.ShowcaseStageLive = 0; }
 
     // CUSTOM Stage row (user 2026-12-02, MvSettings.ShowcaseStage), for this MV only (nothing saved):
     //  - Special only: the Special Stage (the stage the showcase always used before);
@@ -146,13 +147,14 @@ public static class Showcase
     // next (+1) or previous (-1) MV, wrapping around
     public static void Step(int d)
     {
-        if (list == null) return;
+        if (list == null || stepping) return;
         pos = ((pos + d) % list.Count + list.Count) % list.Count;
         Play();
     }
 
     static void Play()
     {
+        stepping = true;
         var e = list[pos];
         UiLoading.Run(PlayCo(e, Prepare()));
     }
@@ -178,6 +180,7 @@ public static class Showcase
         if (UiLoading.Busy) yield return UiLoading.Hide();
         yield return UiLoading.Show(UiLoading.MusicInfo, UiLoading.GroupColorsOf(e.song.group), e.song);
         MvApp.LastLiveId = e.song.liveId;
+        stepping = false;
         MvApp.PlayMv(Path.Combine(MvApp.MvsDir, e.mv.S("dir")), lineup);
     }
 
@@ -225,8 +228,11 @@ public static class Showcase
             // "mapping": the song's own outfits (an arcade-only song's donor outfits are "donor", SongSelectUi.AddArcadeOnly)
             bool own = d.S("suit_source") == "mapping";
             bool mix = origMix || (MvSettings.ShowcaseMix && (!own || MvSettings.ShowcaseMixOwn));
-            var local = MvDeckUi.RandomPool(member);
-            var arcs = mix && !MvDeckUi.IsArcadeMember(member) ? MvDeckUi.RandomArcPool(member) : new List<string>();   // no arcade T-shirts unless RandomTshirts
+            int rb = MvSettings.ShowcaseRinaBoard;
+            bool wantBoardOff = member == RinaBoard.Member && (rb == 1 || (rb == 2 && rnd.PickIndex("rina", 2) == 1));
+            var local = wantBoardOff && mix ? MvDeckUi.BoardOffPool(member) : MvDeckUi.RandomPool(member);
+            if (local.Count == 0 && wantBoardOff && mix) local = MvDeckUi.RandomPool(member);
+            var arcs = mix && !wantBoardOff && !MvDeckUi.IsArcadeMember(member) ? MvDeckUi.RandomArcPool(member) : new List<string>();   // no arcade T-shirts unless RandomTshirts
             // a shuffle bag per member (UiRandom): her outfits come back only after the others of her pool were worn
             int k = mix ? Mathf.Max(0, rnd.PickIndex("outfit" + member, local.Count + arcs.Count, i => i < local.Count ? "s" + local[i] : "a" + arcs[i - local.Count])) : 0;
             // the SIFAS suit is then only her head and base model: her default suit when local (ArcHd.BaseSuit, as the deck)
@@ -239,8 +245,7 @@ public static class Showcase
             if (mix && k < local.Count) suit = local[k];
             // Rina-chan Board row: On = view 1 (game default), Off = view 2, Random = either, per MV; view 2 only where the
             // outfit has a board-off model on disk (as the deck, MvDeckUi.View2), else she keeps the board
-            int rb = MvSettings.ShowcaseRinaBoard;
-            bool view2 = !arcPick && member == RinaBoard.Member && (rb == 1 || (rb == 2 && rnd.PickIndex("rina", 2) == 1)) && MvDeckUi.SuitLocal(suit, true);
+            bool view2 = !arcPick && wantBoardOff && MvDeckUi.SuitLocal(suit, true);
             if (suit != mapSuit || view2) changed = true;
             parts.Add(member + ":" + suit + (view2 ? ":2" : ""));
         }

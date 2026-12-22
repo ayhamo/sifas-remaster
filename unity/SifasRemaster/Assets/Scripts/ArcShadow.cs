@@ -179,13 +179,14 @@ public class ArcShadow : MonoBehaviour
 
     // the light camera of FUN_140307630 mode 2 in arcade space, folded with Unity -> arcade (x mirrored, / scale): Unity world ->
     // light clip (x, y in [-1, 1], z in [0, 1])
+    readonly Plane[] frustum = new Plane[6];
     bool Fit(out Matrix4x4 vp)
     {
         vp = Matrix4x4.identity;
         float sc = Shader.GetGlobalFloat("_StScale"); Vector3 org = Shader.GetGlobalVector("_StOrg");
         if (sc <= 0f || !ArcStageModel.Built) { sc = ArcDance.WorldScale > 0f ? ArcDance.WorldScale : 1f; org = Vector3.zero; }   // SIFAS stage: arcade units by the dance's scale
         var dir = new Vector3(-lightU.x, lightU.y, lightU.z).normalized;   // arcade axes
-        var planes = GeometryUtility.CalculateFrustumPlanes(cam);
+        GeometryUtility.CalculateFrustumPlanes(cam, frustum);
         Vector3 mn = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue), mx = -mn; int k = 0;
         foreach (var hp in hips)
         {
@@ -194,7 +195,7 @@ public class ArcShadow : MonoBehaviour
             var ctr = new Vector3(p.x + 0.8f * dir.x, p.y, p.z + 0.8f * dir.z);   // the hips (FUN_1400d3c70); FUN_1400c5480 flag 0: + 0.8 x (off.x, 0, off.z)
             var cu = new Vector3(-ctr.x, ctr.y, ctr.z) * sc + org;
             bool inside = true;
-            foreach (var pl in planes) if (pl.GetDistanceToPoint(cu) < -1.2f * sc) { inside = false; break; }
+            foreach (var pl in frustum) if (pl.GetDistanceToPoint(cu) < -1.2f * sc) { inside = false; break; }
             if (!inside) continue;
             mn = Vector3.Min(mn, ctr - Vector3.one * 1.2f); mx = Vector3.Max(mx, ctr + Vector3.one * 1.2f); k++;
             if (logBox) inBox.Append(hp.root.name == hp.name ? "?" : MemberName(hp)).Append(' ');
@@ -226,7 +227,7 @@ public class ArcShadow : MonoBehaviour
         if (qual != lastQ) { lastQ = qual; Debug.Log("[ARCSHADOW] shadow quality " + (qual == MvSettings.ShadowQUltra ? "ultra" : qual == MvSettings.ShadowQHigh ? "high" : "game")); }
         Shader.SetGlobalFloat(QId, qual);
         float vx0, vx1, vy0, vy1;
-        if (qual != MvSettings.ShadowQGame && ViewRange(V, x, y, eye, mn, mx, sc, org, planes, Mathf.Max(w / W, h / H), qual == MvSettings.ShadowQUltra ? 6 : 4, out vx0, out vx1, out vy0, out vy1))
+        if (qual != MvSettings.ShadowQGame && ViewRange(V, x, y, eye, mn, mx, sc, org, frustum, Mathf.Max(w / W, h / H), qual == MvSettings.ShadowQUltra ? 6 : 4, out vx0, out vx1, out vy0, out vy1))
         {   // D3DXMatrixOrthoOffCenterRH over the fitted range (z as above)
             P.m00 = 2f / (vx1 - vx0); P.m03 = -(vx1 + vx0) / (vx1 - vx0); P.m11 = 2f / (vy1 - vy0); P.m13 = -(vy1 + vy0) / (vy1 - vy0);
         }

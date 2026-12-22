@@ -12,6 +12,7 @@ Shader "SifasRemaster/FloorShadow"
         _Center ("Fade centre (world, set by RealShadows)", Vector) = (0, 0, 0, 0)
         _OffF ("Depth offset factor", Float) = 0
         _OffU ("Depth offset units", Float) = 0
+        _StencilWrite ("Stencil write mask (64 for multi-mesh stage recv, 0 for single plane)", Float) = 0
     }
     SubShader
     {
@@ -22,6 +23,14 @@ Shader "SifasRemaster/FloorShadow"
             Tags { "LightMode" = "ForwardBase" }
             ZWrite Off ZTest LEqual Cull Off Offset [_OffF], [_OffU]
             Blend DstColor Zero
+            Stencil
+            {
+                Ref 64
+                ReadMask 64
+                WriteMask [_StencilWrite]
+                Comp NotEqual
+                Pass Replace
+            }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

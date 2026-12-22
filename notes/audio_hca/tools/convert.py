@@ -12,13 +12,13 @@
 Python: .venv, -I -X utf8."""
 import sys, os, json, csv, shutil, subprocess, urllib.request, wave, glob
 
-ROOT = (os.environ["SIFAS_DEV"] + "")
+ROOT = (__import__("os").environ["SIFAS_DEV"] + r"")
 BUILD = f"{ROOT}/unity/Build"
 LIB = f"{BUILD}/library"
 HERE = f"{ROOT}/notes/audio_hca"
 STAGE, HOLD = f"{HERE}/stage", f"{HERE}/hold"
-CACHE = (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc/data/packs")
-MUSIC_AWB = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~/sound/music.awb")
+CACHE = (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc/data/packs")
+MUSIC_AWB = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~/sound/music.awb")
 STREAMS = f"{ROOT}/notes/arcade_test/batch/audio/music_stream_map.csv"
 DOTNET = "D:/Program Files/Unity/6000.3.28f1/Editor/Data/NetCoreRuntime/dotnet.exe"
 HARNESS = f"{HERE}/bin/HcaTest.dll"

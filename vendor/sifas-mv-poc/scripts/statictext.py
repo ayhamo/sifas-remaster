@@ -25,7 +25,7 @@ Input:  library/ui/export/*.json (Text comps with numeric key + the StaticTextLo
         (arina999999997/harasho @aafc7d70, db/gl/dictionary_en_s.db).
 Output: library/ui/data/static_text.json  {"<textId>": "<English text>"}
 
-Run: MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/work") -w /work \
+Run: MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/work") -w /work \
          python:3.12-slim python scripts/statictext.py
 """
 import glob

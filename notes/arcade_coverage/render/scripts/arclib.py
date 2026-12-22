@@ -1,5 +1,5 @@
 import struct, lzma
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 def unpack_cmp(b):
     us = struct.unpack_from("<I", b, 12)[0]; s = b[16:]
     return lzma.decompress(s[:5] + struct.pack("<Q", us) + s[5:], format=lzma.FORMAT_ALONE)

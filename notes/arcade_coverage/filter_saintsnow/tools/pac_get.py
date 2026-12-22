@@ -4,7 +4,7 @@ Every leaf whose nested path contains one of the substrings is written as <out d
 import os
 import sys
 
-sys.path.insert(0, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
+sys.path.insert(0, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
 from pac_list import parse_arc, unpack_cmp  # noqa: E402
 
 

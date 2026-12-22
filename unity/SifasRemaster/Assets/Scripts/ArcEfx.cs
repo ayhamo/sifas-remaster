@@ -798,7 +798,9 @@ public class ArcEfx : MonoBehaviour
     void OnDisable() { live.Remove(this); }
 
     // ---------------------------------------------------------------- attach (ArcHd.Build, after the materials)
-    public static void Attach(string dir, Transform root, Transform[] nodes, List<KeyValuePair<int, Renderer>> rends, int slotNo)
+    // key: the efx.json outfit, c<girl>_<series>; shade: its material list (arcshade.json). A song's hd folder (Arcade/<live>/hd)
+    // holds several models, so neither follows from the folder (tester 12-22: Saint Snow's Snow Paint Memories stayed white)
+    public static void Attach(string key, string shade, Transform root, Transform[] nodes, List<KeyValuePair<int, Renderer>> rends, int slotNo)
     {
         if (!indexTried)
         {
@@ -808,7 +810,6 @@ public class ArcEfx : MonoBehaviour
             else Debug.Log("[ARCEFX] no " + f + ": costume effects off");
         }
         if (index == null) return;
-        string key = Path.GetFileName(dir.TrimEnd('/', '\\'));
         JOutfit o = null;
         foreach (var x in index.outfits) if (x.key == key) o = x;
         if (o == null) return;
@@ -880,7 +881,7 @@ public class ArcEfx : MonoBehaviour
                     it.cb = new CommandBuffer { name = it.rt.name };
                     // root world = translate(w/2, -h/2, 0) in pixels (11f300)
                     it.local = M34.Id; it.local.t = new Vector3(r.w * 0.5f, -r.h * 0.5f, 0f);
-                    int hit = c.Bind(dir, rends, r.mats, it.rt);
+                    int hit = c.Bind(shade, rends, r.mats, it.rt);
                     c.insts.Add(it);
                     log.Append(" offscreen ef_" + r.eff + " " + r.w + "x" + r.h + " on " + hit + " meshes (" + string.Join(",", r.mats) + ");");
                 }
@@ -1161,10 +1162,9 @@ public class ArcEfx : MonoBehaviour
     }
 
     // offscreen target onto the meshes whose arcade material is named in the record (2fa120: texture slot 0)
-    int Bind(string dir, List<KeyValuePair<int, Renderer>> rends, string[] mats, RenderTexture rt)
+    int Bind(string jf, List<KeyValuePair<int, Renderer>> rends, string[] mats, RenderTexture rt)
     {
-        var jf = Path.Combine(dir, "arcshade.json");
-        if (!File.Exists(jf)) { WarnOnce(Path.GetFileName(dir) + ": no arcshade.json, offscreen target not bound"); return 0; }
+        if (!File.Exists(jf)) { WarnOnce(key + ": no " + jf + ", offscreen target not bound"); return 0; }
         var js = JsonUtility.FromJson<JShade>(File.ReadAllText(jf));
         int hit = 0;
         foreach (var kv in rends)

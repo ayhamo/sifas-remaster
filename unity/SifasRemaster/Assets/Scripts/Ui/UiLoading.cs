@@ -128,6 +128,7 @@ public static class UiLoading
     {
         if (@in)
         {
+            if (rt != null) { rt.Release(); UnityEngine.Object.Destroy(rt); rt = null; }
             rt = new RenderTexture(Screen.width, Screen.height, 24);
             loadCam.targetTexture = rt; loadCam.clearFlags = CameraClearFlags.SolidColor;
             effect.texture = rt; effect.gameObject.SetActive(true);

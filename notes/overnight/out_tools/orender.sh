@@ -7,6 +7,6 @@ H=$(cd "$(dirname "$0")" && pwd) || exit 1
 WT=$(cd "$H/../../.." && pwd)
 N=$1; shift
 EXE=.claude/worktrees/$(basename "$WT")/unity/Build_out/SifasRemaster.exe MINCOMMIT=6144 MAXCPU=97 TIMEOUT=900 \
-  MVDIR="D:\\Programs\\Projects\\sifas-remaster-dev\\unity\\Build\\library\\win\\mvs\\${MV:-10089_1008901}" \
+  MVDIR="${SIFAS_DEV:?set SIFAS_DEV to this repository}\\unity\\Build\\library\\win\\mvs\\${MV:-10089_1008901}" \
   $M/notes/arcade_test/batch/_mgate.sh 1 bash $M/notes/arcade_test/dance_camera/render.sh "out_$N" "$@" \
   -settingsdir "$(cygpath -w "$H/work/settings")"

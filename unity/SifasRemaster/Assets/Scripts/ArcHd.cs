@@ -1046,10 +1046,13 @@ public partial class ArcHd : MonoBehaviour
         for (int i = 0; i < expect; i++) { var m = lf.meshes[i]; off[i] = m != null && m.type != 0 && (m.m8 & 1) != 0; }
         return off;
     }
-    // <outfit>/vcol.bin: per .arch mesh (same order) the arcade u8x4 vertex colours, null where the file has none
-    static Color32[][] ReadVcol(string dir, int expect)
+    // <arch name>.vcol.bin in a song's hd folder (several models there: Saint Snow's costumes; 12-16 tester: Sarah / Leah had no
+    // outline, the folder had no vcol.bin), else <outfit>/vcol.bin, as ArcLineOff / ReadSkin8: per .arch mesh (same order) the
+    // arcade u8x4 vertex colours, null where the file has none
+    static Color32[][] ReadVcol(string dir, string file, int expect)
     {
-        var f = Path.Combine(dir, "vcol.bin");
+        var f = Path.Combine(dir, Path.GetFileNameWithoutExtension(file) + ".vcol.bin");
+        if (!File.Exists(f)) f = Path.Combine(dir, "vcol.bin");
         if (!File.Exists(f)) { Debug.LogWarning("[ARCHD] outline: no " + f + ", SIFAS outline kept"); return null; }
         // any read error (a cut in a name, a count or the header: S / Cnt / ReadInt32 throw) only drops the arcade outline,
         // never the outfit (hd audit 2026-11-30 #4: inside Build's try it discarded the whole outfit)
@@ -1148,7 +1151,7 @@ public partial class ArcHd : MonoBehaviour
             var shadeOf = ArcShade.On && !unlit ? new List<KeyValuePair<int, Renderer>>() : null;   // arcade costume shading (on; -arcshading 0 off)
             var efxOf = !unlit ? new List<KeyValuePair<int, Renderer>>() : null;   // arcade costume effects
             int nm = Cnt(r);
-            var arcCols = !unlit ? ReadVcol(dir, nm) : null;
+            var arcCols = !unlit ? ReadVcol(dir, file, nm) : null;
             var lineMat = arcCols != null ? ArcLineMaterial() : null;
             var lineOff = !unlit ? ArcLineOff(dir, file, nm) : null;   // type-1 / type-2 materials: no outline at all
             int lineOffN = 0;
@@ -1379,7 +1382,7 @@ public partial class ArcHd : MonoBehaviour
                     // .arch and arcshade.json
                     var stem = Path.GetFileNameWithoutExtension(file) + ".arcshade";
                     if (!File.Exists(Path.Combine(dir, stem + ".json"))) stem = "arcshade";
-                    ArcShade.Apply(dir, shadeOf, slotNo, made, stem);
+                    ArcShade.Apply(dir, shadeOf, slotNo, made, stem, headArc, slot, root);
                 }
                 catch (System.Exception e) { Debug.LogError("[ARCSHADE] member " + slotNo + " " + Path.GetFileName(dir) + ": " + e.GetType().Name + ": " + e.Message + ", SIFAS materials kept"); }
             // her place in the screen layers (ArcStageOrder): the model sphere centre is her hips (st006 NOTES, FUN_1400d3c70)
@@ -1387,7 +1390,15 @@ public partial class ArcHd : MonoBehaviour
             // arcade costume effects (ArcEfx.cs): after the materials (an offscreen target replaces texture 0 of named materials);
             // its own try: an error there drops the effects, never the outfit
             if (efxOf != null)
-                try { ArcEfx.Attach(dir, root, nodes, efxOf, slotNo); }
+                try
+                {
+                    // the outfit's efx.json key: its folder, or in a song's hd folder the girl the file id plays (104 / 108 are stand-in
+                    // slots of Sarah / Leah) and the file's series; its arcshade.json as for ArcShade above
+                    string efKey = Path.GetFileName(dir.TrimEnd('/', '\\')), efStem = Path.GetFileNameWithoutExtension(file); int efCut = efStem.IndexOf('_'), efId;
+                    if (efKey == "hd" && efCut > 1 && int.TryParse(efStem.Substring(1, efCut - 1), out efId)) efKey = "c" + HdGirl(dir, efId) + efStem.Substring(efCut);
+                    var efShade = Path.Combine(dir, efStem + ".arcshade.json"); if (!File.Exists(efShade)) efShade = Path.Combine(dir, "arcshade.json");
+                    ArcEfx.Attach(efKey, efShade, root, nodes, efxOf, slotNo);
+                }
                 catch (System.Exception e) { Debug.LogError("[ARCEFX] member " + slotNo + " " + Path.GetFileName(dir) + ": " + e.GetType().Name + ": " + e.Message + ", no costume effects"); }
             msTex = swT.ElapsedMilliseconds - t0; t0 = swT.ElapsedMilliseconds;
             frames = r.ReadInt32(); fps = r.ReadSingle();

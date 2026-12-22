@@ -216,7 +216,9 @@ public class SifArcLights : MonoBehaviour
         Shader.SetGlobalFloat("_ArcSifShaftDbg", float.Parse(CmdArgs.Value("-arclightsdbg") ?? "0", CultureInfo.InvariantCulture));
         var c = host.AddComponent<SifArcLights>();
         c.cam = cam; c.shaftSh = sh1; c.lampSh = sh2; c.poolSh = sh3; c.fixSh = sh4; c.mpb = new MaterialPropertyBlock();
-        c.Scan(stageRoot, membersRoot); c.BuildTailTex(); Shader.SetGlobalFloat("_ArcSifBloomThr", 1e6f); Shader.SetGlobalFloat("_ArcSifBloomKnee", 0f); Shader.SetGlobalFloat("_ArcLightPass", 0f);   // PostFX sets the SIFAS bloom threshold each frame
+        try { c.Scan(stageRoot, membersRoot); }
+        catch (System.Exception e) { Debug.LogWarning("[ARCLIGHTS] scan failed, keeping SIFAS lights (" + e.Message + ")"); Destroy(c); return; }
+        c.BuildTailTex(); Shader.SetGlobalFloat("_ArcSifBloomThr", 1e6f); Shader.SetGlobalFloat("_ArcSifBloomKnee", 0f); Shader.SetGlobalFloat("_ArcLightPass", 0f);   // PostFX sets the SIFAS bloom threshold each frame
         foreach (var d in stageRoot.GetComponentsInChildren<LLAS.Scene.Live.Components.LiveCoreStageDisplayCamera>(true))
             if (d.displayCamera != null && d.displayCamera != cam) c.displayCams.Add(d.displayCamera);
         if (c.displayCams.Count > 0) Debug.Log("[ARCLIGHTS] drawn for " + c.displayCams.Count + " stage display camera(s) too");
@@ -291,7 +293,7 @@ public class SifArcLights : MonoBehaviour
                 var key = new KeyValuePair<Mesh, Material>(it.mesh, m);
                 Mesh lm;
                 // LED lights: one mesh per renderer, its discs fitted to the stage sockets where the renderer stands (LampMesh, Socket)
-                if (k == Kind.Led) { if (!stageGeo) StageGeometry(root, membersRoot); lm = LampMesh(it.mesh, m, a, false, true, ref units, r); if (lm != null) lampVerts += lm.vertexCount; }
+                if (k == Kind.Led) { if (!stageGeo) StageGeometry(root, membersRoot); lm = LampMesh(it.mesh, m, a, false, true, ref units, r); if (lm != null) { quads.Add(lm); lampVerts += lm.vertexCount; } }
                 else if (!lampMeshes.TryGetValue(key, out lm)) { lm = LampMesh(it.mesh, m, a, false, false, ref units, null); lampMeshes[key] = lm; if (lm != null) lampVerts += lm.vertexCount; }
                 if (lm == null) { skipped++; continue; }
                 it.lamp = lm;
@@ -1596,7 +1598,7 @@ public class SifArcLights : MonoBehaviour
         bool useCb = main && ct != null && dt != null && PostFX.GlowOn;
         if (useCb)
         {
-            if (lightRt == null || lightRt.width != ct.width || lightRt.height != ct.height || lightRt.antiAliasing != ct.antiAliasing)
+            if (lightRt == null || lightRt.width != ct.width || lightRt.height != ct.height || lightRt.antiAliasing != ct.antiAliasing || !lightRt.IsCreated())
             {
                 if (lightRt != null) { lightRt.Release(); Destroy(lightRt); }
                 lightRt = new RenderTexture(ct.width, ct.height, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)
@@ -1606,7 +1608,7 @@ public class SifArcLights : MonoBehaviour
             // the frame under the LED discs for their bloom cap (ArcSifLampMesh, _ArcBgTex): a half-size copy before the transparent
             // queue, for this camera's draw only (_ArcBgOn back to 0 at the end of cb: the display cameras see none)
             int bw = Mathf.Max(1, ct.width / 2), bh = Mathf.Max(1, ct.height / 2);
-            if (bgRt == null || bgRt.width != bw || bgRt.height != bh)
+            if (bgRt == null || bgRt.width != bw || bgRt.height != bh || !bgRt.IsCreated())
             {
                 if (bgRt != null) { bgRt.Release(); Destroy(bgRt); }
                 bgRt = new RenderTexture(bw, bh, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear)

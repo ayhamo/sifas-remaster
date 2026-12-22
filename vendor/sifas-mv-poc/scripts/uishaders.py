@@ -4,7 +4,7 @@ Writes library/ui/shaders/<safe shader name>/:
   form.json                     parsed ShaderLab form (properties, passes, render state, keywords per subprogram)
   p<pass>_<vert|frag>_<i>.glsl  each GLES3 subprogram's source (one file per keyword variant)
 Run (throwaway container):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
     bash -c "pip install -q UnityPy==1.25.4 TypeTreeGeneratorAPI lz4 && python -I scripts/uishaders.py"
 """
 import json, os, re, struct, sys

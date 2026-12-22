@@ -3,8 +3,8 @@
 # and the .mad passes of the mesh's material. usage: fur_probe.py c01 d004
 import sys, struct, collections
 import numpy as np
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts"))
-sys.path.insert(0, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts"))
+sys.path.insert(0, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
 from arclib import G, tree
 from bmar_dump import parse, layout
 from madlib import parse_mad

@@ -3,8 +3,8 @@
 # FUN_140142a80 sets the dimmer target to clamp((p[3] - 1) / 99, 0, 1) (GfxScene+0x144 via the +0xf18 fade, FUN_1401426e0).
 # Prints the value histogram; any value other than 100 (= 1.0) would make the dimmer move during a live.
 import os, sys, struct, collections
-P = os.environ["PROJECTS_DIR"]
-sys.path.insert(0, P + "/lovelivePS4/ref/love-live-sif-pc/repository/tools"); sys.path.insert(0, P + "/lovelivePS4/stage_port")
+P = __import__("os").environ["PROJECTS_DIR"]
+sys.path.insert(0, P + "/lovelivePS4/ref/love-live-sif-pc/repository/tools"); sys.path.insert(0, P + "/sifas-remaster-dev/tools/arcade/stage_port")
 from pac_list import parse_arc, unpack_cmp
 import btl
 G = P + "/lovelivePS4/Love Live! School idol festival ~after school ACTIVITY~"

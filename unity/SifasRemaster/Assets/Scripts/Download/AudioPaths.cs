@@ -57,7 +57,7 @@ namespace SifasDownload
             if (Path.GetExtension(path).ToLowerInvariant() == ".json")
             {
                 var j = Json.O(Json.Parse(File.ReadAllText(path, Encoding.UTF8)));
-                var song = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), (string)j["song"]));
+                var song = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path), Native((string)j["song"])));
                 return Decode(File.ReadAllBytes(song), Json.I(j["start"]), Json.I(j["samples"]), out channels, out rate);
             }
             return Decode(File.ReadAllBytes(path), 0, -1, out channels, out rate);

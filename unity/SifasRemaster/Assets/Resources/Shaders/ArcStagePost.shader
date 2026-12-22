@@ -30,7 +30,16 @@ Shader "Hidden/SifasMV/ArcStagePost"
     // the arcade's + 0.5 rcpFrame is in D3D uv (v down); Unity's blit uv has v up, so the half texel is (+0.5, -0.5) here
     // (2026-12-01: numpy chain on the port's own scene dump: (+0.5, +0.5) put the diffusion 1 px off, mean 1.4-4.3 levels,
     // (+0.5, -0.5) 0.1 levels, as the same model against the arcade's own targets)
-    v2f vertHalf(appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord.xy + _TgtRcp.xy * float2(0.5, -0.5); return o; }
+    v2f vertHalf(appdata_img v)
+    {
+        v2f o; o.pos = UnityObjectToClipPos(v.vertex);
+        float sy = -0.5;
+    #if UNITY_UV_STARTS_AT_TOP
+        if (_MainTex_TexelSize.y < 0) sy = 0.5;
+    #endif
+        o.uv = v.texcoord.xy + _TgtRcp.xy * float2(0.5, sy);
+        return o;
+    }
     float4 fragLum(v2f i) : SV_Target
     {
         float4 c = tex2D(_MainTex, i.uv);
@@ -99,7 +108,7 @@ Shader "Hidden/SifasMV/ArcStagePost"
     float4 fragD3(v2f i) : SV_Target
     {
         float4 b = tex2D(_Blur, i.uv), s = tex2D(_MainTex, i.uv);
-        float4 g = float4(exp2(log2(max(s.rgb, 0)) * _DP2.x), s.a);
+        float4 g = float4(exp2(log2(max(s.rgb, 1e-5)) * _DP2.x), s.a);
         float4 r = b + g - g * b;
         r.rgb = r.rgb * _DP.rgb + r.rgb * (r.rgb - r.rgb * _DP.rgb);
         return s + _DP.w * (max(s, r) - s);

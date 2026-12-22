@@ -27,7 +27,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-sys.path[:0] = [(os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"), (os.environ["ARCADE_ROOT"] + r"/stage_port"),
+sys.path[:0] = [(__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"), (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade/stage_port"),
                 os.path.join(ROOT, "notes", "arcade_test", "hd_chars", "scripts"), os.path.join(ROOT, "tools", "arcade", "batch"),
                 os.path.join(HERE, "..", "gen")]
 from arcshade import walk  # noqa: E402
@@ -36,7 +36,7 @@ import btl  # noqa: E402
 import pac_syms  # noqa: E402
 import stage_table  # noqa: E402
 
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 
 
 def music_movies():

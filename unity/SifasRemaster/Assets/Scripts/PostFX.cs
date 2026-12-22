@@ -180,7 +180,7 @@ public class PostFX : MonoBehaviour
         // set at the stage attach, after the first frames. Audit 12-05 1.6: the size alone missed a settings change at the same
         // size (Smooth 3D / MSAA level on a screen of 1080 lines or less, the quality set's format), which kept the old targets
         // until the window size changed
-        if (color != null && color.width == w && color.height == h && allocMsaa == Msaa && allocFmt == fmt && color.format == fmt && result.useMipMap == (Ssaa > 1)
+        if (color != null && color.width == w && color.height == h && allocMsaa == Msaa && allocFmt == fmt && result.useMipMap == (Ssaa > 1)
             && color.IsCreated() && depth.IsCreated() && result.IsCreated()) return;
         Free();
         allocMsaa = Msaa; allocFmt = fmt;

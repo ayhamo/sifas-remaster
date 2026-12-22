@@ -150,6 +150,7 @@ public class ArcStageOrder : MonoBehaviour
     {
         if (cur == null || !cur.hasMdl) return 2450;
         cur.Sort(cam);
+        if (cur.gapQ.Count == 0) return 2450;
         for (int i = 0; i < cur.gapQ.Count - 1; i++)
             if (0x80 < cur.gapSort[i] || (0x80 == cur.gapSort[i] && depth < cur.gapD[i])) return cur.gapQ[i];
         return cur.gapQ[cur.gapQ.Count - 1];

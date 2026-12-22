@@ -101,6 +101,13 @@ public class PortPenlight : LivePort
     }
 
     readonly Color[] colorsBuf = new Color[MaxColorsLength];
+    // a position (1-based timeline slot) whose member is hidden as "not in this song" (borrowed stage, ArcDance.HiddenSlots)
+    bool NotInSong(int position)
+    {
+        if (ArcDance.HiddenSlots.Count == 0) return false;
+        Transform r; return Fx.MemberRoots.TryGetValue(position, out r) && r != null && ArcDance.HiddenSlots.Contains(r);
+    }
+    bool loggedKept;
     public override void Tick(double t)
     {
         foreach (var e in entries)
@@ -135,15 +142,22 @@ public class PortPenlight : LivePort
                 position += a.position * w;          // clip 0x18
                 tintColor += a.tintColor * w;        // clip 0x24
                 int n = a.memberColors != null ? a.memberColors.Count : 0;   // clip 0x38
-                colorsLength = Math.Max(colorsLength, n);                     // System.Math.Max(int,int)
-                bool threw = false;
+                // CUSTOM (tester 12-16): on a borrowed stage (an arcade-only song on a donor MV) the donor's clips list the donor's
+                // performers; the member colours of positions whose member is not in the song (ArcDance.HiddenSlots) are left out,
+                // as SIFAS's own MVs list only their performers (census of all 333 3D MVs: 61 solo MVs one position, the 3-member
+                // unit songs 3, the full groups 9). Entries with a fixed colour (type 0) stay. Nothing hidden: the game's list.
+                bool threw = false; int k = 0;
                 for (int i = 0; i < n; i++)
                 {
-                    if (i >= MaxColorsLength) { threw = true; break; }   // game: IndexOutOfRange on colors[i] ends Process
                     var mc = a.memberColors[i];
+                    if (n > 1 && mc.colorSpecifiedType != 0 && NotInSong(mc.memberPosition)) continue;
+                    if (k >= MaxColorsLength) { threw = true; break; }   // game: IndexOutOfRange on colors[i] ends Process
                     // ComponentReferer -> LiveCoreMemberManager.CalculateMemberColor(type 0x10, color 0x14, memberPosition 0x24)
-                    colors[i] += Fx.CalcColor(mc.colorSpecifiedType, mc.color, mc.memberPosition) * w;
+                    colors[k++] += Fx.CalcColor(mc.colorSpecifiedType, mc.color, mc.memberPosition) * w;
                 }
+                if (k == 0 && n > 0) { for (int i = 0; i < n && i < MaxColorsLength; i++) { var mc = a.memberColors[i]; colors[i] += Fx.CalcColor(mc.colorSpecifiedType, mc.color, mc.memberPosition) * w; } k = Math.Min(n, MaxColorsLength); }
+                colorsLength = Math.Max(colorsLength, k);                     // System.Math.Max(int,int) (game: the clip's count)
+                if (!loggedKept && k != n) { loggedKept = true; Debug.Log("[PORT] Penlight " + e.path + ": borrowed stage, " + k + " of " + n + " member colours kept (members in the song)"); }
                 if (threw) { Debug.LogWarning("[PORT] Penlight " + e.path + ": memberColors > 12 (game throws)"); continue; }
                 fogIntensity += a.fogIntensity * w;                 // clip 0x34
                 randomBrightness += a.randomBrightness * w;         // clip 0x40

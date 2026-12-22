@@ -83,7 +83,11 @@ public static class BuildScript
         AssetDatabase.ImportAsset("Assets/Resources/bake_src.txt");
     }
 
-    public static void BuildWindows() { Build(BuildTarget.StandaloneWindows64); }
+    public static void BuildWindows()
+    {
+        PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        Build(BuildTarget.StandaloneWindows64);
+    }
 
     static void Build(BuildTarget target)
     {
@@ -137,7 +141,7 @@ public static class BuildScript
     {
         PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.IL2CPP);
         PlayerSettings.SetIl2CppCompilerConfiguration(UnityEditor.Build.NamedBuildTarget.Standalone, Il2CppCompilerConfiguration.Master);   // Master (user 12-10 audit): faster at run time, slower to build (was Release)
-        BuildWindows();
+        Build(BuildTarget.StandaloneWindows64);
     }
 
     // Linux / SteamOS IL2CPP player (user 12-13), built in Docker with the unityci/editor Linux IL2CPP image:

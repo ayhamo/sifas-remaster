@@ -5,7 +5,7 @@ Run with drun.sh plus the arcade sound folder at /snd and vgmstream at /v:
 Method (same as lovelivePS4/scratch/wb/offset.py, which found 0020 = stream 73, +3.50 s): log-RMS onset envelope at 100 Hz,
 full cross-correlation against every arcade stream; best stream and lag win. Check columns: score (peak correlation) and
 margin (best score minus the best OTHER stream's score); a real match has a clear margin."""
-import sys, os, glob, json, wave, csv, time, atexit
+import sys, os, glob, json, wave, csv, time, atexit, posixpath
 sys.path.insert(0, "/deps")
 import numpy as np
 import vgm
@@ -64,7 +64,8 @@ failed = []
 def match(live):
     mv = sorted(glob.glob("/slib/win/mvs/%s_*/manifest.json" % live))
     if not mv: print(live, "no SIFAS MV in library"); return
-    bgm = os.path.normpath(os.path.join(os.path.dirname(mv[0]), json.load(open(mv[0]))["bgm_file"]))
+    # posixpath: os.path.normpath on Windows turns /slib/... into \slib\..., which vgm.run no longer maps (vgm.host)
+    bgm = posixpath.normpath(posixpath.join(posixpath.dirname(mv[0].replace("\\", "/")), json.load(open(mv[0]))["bgm_file"]))
     f = decode(bgm) if os.path.exists(bgm) else None
     if not f: print(live, "bgm not decoded", bgm); return
     s = env_wav(f)

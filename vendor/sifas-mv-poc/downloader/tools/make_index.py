@@ -17,8 +17,8 @@ audio(), fetch_suit_views() and scripts/suitindex.py read from the databases, fo
   sounds      m_asset_sound sheet -> [acb pack, awb pack] (bgm_path + chorus_bgm_path of every live)
 
 Run (docker, read-only DB mount):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w:ro") \
-     -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc/downloader:/w/downloader") python:3.12-slim python -I /w/downloader/tools/make_index.py
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w:ro") \
+     -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc/downloader:/w/downloader") python:3.12-slim python -I /w/downloader/tools/make_index.py
 """
 import gzip, json, os, sqlite3, sys
 

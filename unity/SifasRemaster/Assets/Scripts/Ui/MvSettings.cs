@@ -240,7 +240,7 @@ public static class MvSettings
     {
         string n = (SystemInfo.graphicsDeviceName ?? "").ToLowerInvariant();
         if (n.Contains("custom gpu 0405") || n.Contains("custom gpu 0932") || n.Contains("vangogh")) return true;
-        if (n.Contains("intel") && (n.Contains("uhd") || n.Contains("iris") || n.Contains("hd graphics") || n.EndsWith("intel(r) graphics"))) return true;
+        if (n.Contains("intel") && (n.Contains("uhd") || n.Contains("iris") || n.Contains("hd graphics") || n.Contains("intel(r) graphics"))) return true;
         if (n.Contains("radeon(tm) graphics") || n.Contains("radeon graphics") || n.Contains("vega") || System.Text.RegularExpressions.Regex.IsMatch(n, @"radeon\(tm\) [6-8][0-9]0m|radeon [6-8][0-9]0m")) return true;
         int mb = SystemInfo.graphicsMemorySize;
         return mb > 0 && mb < 3500;
@@ -456,6 +456,8 @@ public static class MvSettings
         var tmp = TmpPath;
         try
         {
+            var dir = Path.GetDirectoryName(FilePath);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             File.WriteAllText(tmp, json);
             if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null);   // one step: settings.json is never missing
             else File.Move(tmp, FilePath);

@@ -612,7 +612,8 @@ public partial class ArcDance
         {
             Directory.CreateDirectory(dir);
             if (File.Exists(cf)) File.SetLastWriteTimeUtc(cf, System.DateTime.UtcNow);
-            var old = new DirectoryInfo(dir).GetFiles(stem + ".????????????.hands").Where(x => x.FullName != Path.GetFullPath(cf))
+            var cfName = Path.GetFileName(cf);
+            var old = new DirectoryInfo(dir).GetFiles(stem + ".????????????.hands").Where(x => !string.Equals(x.Name, cfName, System.StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(x => x.LastWriteTimeUtc).Skip(BakeSlots - 1);
             // one at a time: a file another player of this build has open stays (next time), the others still go
             foreach (var x in old) try { x.Delete(); } catch (System.Exception e) { Debug.LogWarning("[ARC] bake cache " + x.FullName + " not deleted: " + e.Message); }
@@ -696,10 +697,16 @@ public partial class ArcDance
         }
     }
     static void WriteArr(BinaryWriter w, float[] a) { w.Write(a != null); if (a == null) return; w.Write(a.Length); foreach (var x in a) w.Write(x); }
-    static float[] ReadArr(BinaryReader r) { if (!r.ReadBoolean()) return null; var a = new float[r.ReadInt32()]; for (int i = 0; i < a.Length; i++) a[i] = r.ReadSingle(); return a; }
+    static float[] ReadArr(BinaryReader r, int expectLen)
+    {
+        if (!r.ReadBoolean()) return null;
+        int n = r.ReadInt32();
+        if (n < 0 || (expectLen >= 0 && n != expectLen) || (long)n * 4L > r.BaseStream.Length - r.BaseStream.Position) throw new InvalidDataException("bad array length " + n);
+        var a = new float[n]; for (int i = 0; i < n; i++) a[i] = r.ReadSingle(); return a;
+    }
     static void BakeSave(Member m, string cf, byte[] key, int F)
     {
-        var tmp = cf + "." + System.Diagnostics.Process.GetCurrentProcess().Id + ".tmp";
+        var tmp = cf + "." + System.Diagnostics.Process.GetCurrentProcess().Id + "." + System.Threading.Thread.CurrentThread.ManagedThreadId + ".tmp";
         try
         {
             using (var w = new BinaryWriter(File.Create(tmp)))
@@ -721,7 +728,7 @@ public partial class ArcDance
         catch (System.Exception e) { Debug.LogWarning("[ARC] member " + m.slot + ": bake cache not written (" + e.Message + ")"); try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }
     }
     // reads cf into (openS, thumbX, thumbY) per side; false when missing, unreadable or the key differs
-    static bool BakeRead(string cf, byte[] key, out float[][][] openS, out float[][] tx, out float[][] ty, out float[][] tb, out float[][] ta, out float[][] tz)
+    static bool BakeRead(string cf, byte[] key, int F, out float[][][] openS, out float[][] tx, out float[][] ty, out float[][] tb, out float[][] ta, out float[][] tz)
     {
         openS = new float[2][][]; tx = new float[2][]; ty = new float[2][]; tb = new float[2][]; ta = new float[2][]; tz = new float[2][];
         try
@@ -733,9 +740,15 @@ public partial class ArcDance
                 if (k.Length != key.Length || !k.SequenceEqual(key)) return false;
                 for (int s = 0; s < 2; s++)
                 {
-                    if (r.ReadBoolean()) { openS[s] = new float[r.ReadInt32()][]; for (int f = 0; f < openS[s].Length; f++) openS[s][f] = ReadArr(r); }
-                    tx[s] = ReadArr(r); ty[s] = ReadArr(r); tb[s] = ReadArr(r); ta[s] = ReadArr(r); tz[s] = ReadArr(r);
+                    if (r.ReadBoolean())
+                    {
+                        int nf = r.ReadInt32();
+                        if (nf != 5) return false;
+                        openS[s] = new float[nf][]; for (int f = 0; f < nf; f++) openS[s][f] = ReadArr(r, F);
+                    }
+                    tx[s] = ReadArr(r, F); ty[s] = ReadArr(r, F); tb[s] = ReadArr(r, F); ta[s] = ReadArr(r, F * 6); tz[s] = ReadArr(r, F);
                 }
+                if (r.BaseStream.Position != r.BaseStream.Length) return false;
             }
             return true;
         }
@@ -744,14 +757,14 @@ public partial class ArcDance
     static bool BakeLoad(Member m, string cf, byte[] key, int F)
     {
         float[][][] o; float[][] tx, ty, tb, ta, tz;
-        if (!BakeRead(cf, key, out o, out tx, out ty, out tb, out ta, out tz)) return false;
+        if (!BakeRead(cf, key, F, out o, out tx, out ty, out tb, out ta, out tz)) return false;
         for (int s = 0; s < 2; s++) { m.side[s].openS = o[s]; m.side[s].thumbX = tx[s]; m.side[s].thumbY = ty[s]; m.side[s].thumbB = tb[s]; m.side[s].thumbA = ta[s]; m.side[s].thumbZ = tz[s]; }
         return true;
     }
     static string BakeVerify(Member m, string cf, byte[] key, int F)
     {
         float[][][] o; float[][] tx, ty, tb, ta, tz;
-        if (!BakeRead(cf, key, out o, out tx, out ty, out tb, out ta, out tz)) return "no cache with this key";
+        if (!BakeRead(cf, key, F, out o, out tx, out ty, out tb, out ta, out tz)) return "no cache with this key";
         System.Func<float[], float[], bool> eq = (a, b) => a == null ? b == null : b != null && a.Length == b.Length && System.Linq.Enumerable.Range(0, a.Length).All(i => System.BitConverter.ToInt32(System.BitConverter.GetBytes(a[i]), 0) == System.BitConverter.ToInt32(System.BitConverter.GetBytes(b[i]), 0));
         for (int s = 0; s < 2; s++)
         {

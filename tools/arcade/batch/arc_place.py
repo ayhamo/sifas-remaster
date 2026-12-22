@@ -48,7 +48,15 @@ def hips_z(d, length=None):
 
 
 def wav_len(f):
-    with wave.open(f) as w: return w.getnframes() / w.getframerate()
+    """audio length in s: a WAV read directly; any other stream (the library's .awb, an installed .hca; the decoded WAVs
+    are gone since the 12-13 cleanup) from vgmstream's header metadata (-m: stream total samples / sample rate)"""
+    if open(f, "rb").read(4) == b"RIFF":
+        with wave.open(f) as w: return w.getnframes() / w.getframerate()
+    import re, vgm
+    m = vgm.run(["-m", f], capture_output=True, text=True, check=True).stdout
+    n, r = re.search(r"stream total samples: (\d+)", m), re.search(r"sample rate: (\d+) Hz", m)
+    if not n or not r: raise SystemExit(f"{f}: no length in the vgmstream metadata")
+    return int(n.group(1)) / int(r.group(1))
 
 
 def donor_z(donor_mv, donor_live, pz, inv):

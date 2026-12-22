@@ -177,7 +177,8 @@ def centre_girl(arc_ids, lineup, length):
         if best is None or m < best[0]: best = (m, a)
     return best[1]
 wav = f"{OUT}/{M}.wav"
-with wave.open(wav) as w: length = w.getnframes() / w.getframerate()
+if not os.path.exists(wav): wav = f"{OUT}/{M}.hca"   # an installed song folder: the arcade stream (arc_place.wav_len reads its header)
+length = arc_place.wav_len(wav)
 place = None
 if len(sys.argv) > 5:
     px, pz = sys.argv[4], float(sys.argv[5])

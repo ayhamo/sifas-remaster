@@ -15,6 +15,6 @@ for y in 0 45 90 135 180 225 270 315; do S="$S;$t:set:$y:12:30:0:1.5:0"; t=$((t 
 S="$S;$t:set:0:60:40:0:0:0"; t=$((t + 2)); S="$S;$t:set:0:85:40:0:0:0"; t=$((t + 2)); S="$S;$t:fov:50"
 for y in 0 45 90 135 180 225 270 315; do S="$S;$t:set:$y:-8:4:0:1.6:0"; t=$((t + 2)); done
 for st in "$@"; do
-  MVDIR="D:\\Programs\\Projects\\sifas-remaster-dev\\unity\\Build\\ArcadeMV\\${SONG:-91380}" TIMEOUT=600 bash notes/arcade_test/dance_camera/render.sh ${P}_$st 21 55 120 \
+  MVDIR="${SIFAS_DEV:?set SIFAS_DEV to this repository}\\unity\\Build\\ArcadeMV\\${SONG:-91380}" TIMEOUT=600 bash notes/arcade_test/dance_camera/render.sh ${P}_$st 21 55 120 \
     -arccam 1 -arcstage $st -settingsdir "$GS" ${SR:+-arcstagedir "$SR"} -cammode "$S"
 done

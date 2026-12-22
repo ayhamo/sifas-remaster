@@ -5,7 +5,7 @@ Images are written only when their pack is already in data/packs, unless UIDATA_
 Rules come from library/ui_probe/song_select_ui.md and mv_deck_rules.md (RVAs cited inline).
 
 Run (stdlib only; mvlib is imported for the DB handles, the asset index and decrypt):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/uidata.py
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/uidata.py
 """
 import html, json, os, re, shutil, sys, wave
 
@@ -377,7 +377,7 @@ thumbs_written = sorted(os.path.relpath(os.path.join(p, f), OUT) for p, _, fs in
     if os.path.isdir(f"{OUT}/thumbs") else []
 report = f"""# UI data export (scripts/uidata.py)
 
-Run: `MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/uidata.py`
+Run: `MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/uidata.py`
 (stdlib only; imports `mvlib` for the DB handles, the asset index and `decrypt`). No network: images are written only
 when their pack is already in `data/packs`.
 

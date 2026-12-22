@@ -16,12 +16,12 @@ Not affiliated with KLab, Bushiroad, SEGA, Sunrise or Lantis. All game content b
 |---|---|
 | `unity/SifasRemaster/` | The Unity project: player, song select, settings, the arcade dance and outfit port, physics, the downloader |
 | `unity/SifasRemaster/Assets/Editor/BuildScript.cs` | Batch-mode builds: Windows (IL2CPP), Linux (IL2CPP, OpenGL) and macOS (Mono, Metal) |
-| `tools/arcade/` | Exporters that turn the arcade game's files into the data folders the player reads (dances, faces, outfits, stages, songs), and the PS4 costume converter |
+| `tools/arcade/` | Exporters that turn the arcade game's files into the data folders the player reads (dances, faces, outfits, stages, songs), and the PS4 costume and costume effect converters |
 | `notes/arcade_test/`, `notes/arcade_stage/`, `notes/arcade_shading/`, `notes/audio_hca/`, ... | The rest of the exporters and batch scripts, and the hand-made lists they read |
 | `vendor/sifas-mv-poc/` | The SIFAS pipeline: fetches MV bundles, audio and UI from a SIFAS asset mirror and builds `library/` |
 | `tools/d3d11/` | `gen_d3d_shaders.py` translates the game's GLSL shaders to HLSL for Direct3D 11, and `texdecode/` is the native ETC / crunch texture decoder |
 | `tools/lyrics/` | Lyrics pipeline: fetch from public sources, fit the timing to the song, check it |
-| `notes/linux/` | Linux build in Docker and a headless smoke test |
+| `notes/linux/` | Linux build script, run on Windows, and a headless smoke test in Docker |
 | `notes/macos/` | macOS build script, run on a Mac |
 | `notes/arcade_test/batch/buildwin.sh` | Windows build script |
 | `notes/lyrics/` | How the lyrics were made (`REPORT.md`) and where each song's lyrics came from (`sources.csv`). No lyrics text |
@@ -46,7 +46,7 @@ Scripts read these environment variables instead of fixed paths:
 | `SIFAS_GAME` | The game folder (the built player plus its data folders) |
 | `ARCADE_ROOT` | Your arcade game dump, for the arcade exporters |
 | `SIFAS_CDN` | Base URL of a SIFAS asset mirror, for the SIFAS pipeline |
-| `UNITY` | The Unity editor exe, for `buildwin.sh` |
+| `UNITY` | The Unity editor exe, for `buildwin.sh` and `buildlinux.sh` |
 | `PROJECTS_DIR` | The folder holding the game, this repository and the arcade inputs (only `notes/arcade_shading/tools/dimmer_check.py`) |
 | `PYTHON` | Python 3.13 with the packages in `tools/requirements.txt` (default `python`) |
 
@@ -56,7 +56,8 @@ Windows player (Unity 6000.3.28f1 with Windows IL2CPP support and the Visual Stu
 SS_DEST=unity/BuildTest SS_TAG=main bash notes/arcade_test/batch/buildwin.sh
 ```
 
-Linux player (Docker, Unity's Linux IL2CPP editor image). The one-time licence step is in `notes/linux/README.md`.
+Linux player, built on Windows with the same editor. It needs the editor's Linux Build Support (IL2CPP) module. The final
+link step takes 15 to 20 minutes and about 17 GB of RAM; `notes/linux/README.md` has the details.
 
 ```bash
 DEST=unity/BuildLinux bash notes/linux/buildlinux.sh

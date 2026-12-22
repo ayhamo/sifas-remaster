@@ -2,7 +2,7 @@
 compared unpacked against the installed file unpacked; a PNG by its pixels) or DIFF; installed files the stage lacks are listed too.
 usage: hd_diff.py <staged Arcade dir> <installed Arcade dir> <live> [<live> ...]   (prints NEW lines = what to stage)"""
 import os, sys
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/tools/arcade"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade"))
 from szpack import read_bytes  # noqa: E402
 from PIL import Image  # noqa: E402
 

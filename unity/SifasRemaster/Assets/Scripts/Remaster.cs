@@ -45,6 +45,7 @@ public class Remaster : MonoBehaviour
     {
         Mode = Arg("-remaster");
         if (string.IsNullOrEmpty(Mode)) return null;
+        if (Mode != "plus" && Mode != "lil" && Mode != "none") { Debug.LogError("[RM] unknown -remaster mode " + Mode + " (plus, lil or none)"); return null; }
         var r = host.AddComponent<Remaster>();
         r.cam = cam; r.post = post; r.bloomLift = Arg("-rmbloom") == "1";
         r.Setup(members);
@@ -151,7 +152,7 @@ public class Remaster : MonoBehaviour
             Shader.SetGlobalColor("_RmKeyColor", new Color(1f, 0.97f, 0.94f));
             if (key != null) key.transform.rotation = Quaternion.LookRotation(-keyDir);
         }
-        foreach (var p in pairs) Bridge(p.src, p.dst);
+        foreach (var p in pairs) if (p.src != null && p.dst != null) Bridge(p.src, p.dst);
         if (bloomLift && post != null) LiftBloom();
     }
 
@@ -179,12 +180,6 @@ public class Remaster : MonoBehaviour
             d.SetColor("_Color", baseCol);
             d.SetColor("_RimColor", new Color(rim.r, rim.g, rim.b, rimC.a * rimI > 0.01f ? 1 : 0));
             d.SetFloat("_RimFresnelPower", Mathf.Clamp(rimP, 1f, 10f));
-        }
-        else
-        {
-            d.SetColor("_BaseColor", baseCol);
-            d.SetColor("_RimLightColor", rim);
-            d.SetFloat("_RimLight", rimC.a * rimI > 0.01f ? 1 : 0);
         }
     }
 

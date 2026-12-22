@@ -14,6 +14,7 @@ Written (one folder, everything the player reads):
                         "outfits":[{key "c<member>_<series>", off[{eff,w,h,mats[]}], con[{eff,node,rgb[3],f[11]}]}]}
 Only effects that some outfit of the installed set uses and that exist in ef.pac are written (ids 251-253 do not exist,
 efx_fmt FORMAT.md 1); those records are listed in efx.json with "missing": true so the player can log them.
+efx_ps4.py then adds 251-253 from the PS4 game.
 
 usage: efx_export.py <out dir> [series ...]       default series: every series with an effect record
 Python: python -I -X utf8 tools/arcade/efx/efx_export.py <out>
@@ -29,12 +30,12 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")]
+sys.path[:0] = [HERE, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")]
 import efxa  # noqa: E402
 
 GAME = efxa.GAME
 # arclib.tree (pac walk): the script dress3.py uses
-RENDER_SCRIPTS = (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts")
+RENDER_SCRIPTS = (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts")
 
 
 def syms(m):
@@ -221,7 +222,7 @@ def main(argv):
     src = os.path.abspath(out).replace("/", "\\")
     with open(os.path.join(out, "INSTALL.txt"), "w", encoding="utf8") as f:
         f.write("Arcade costume effects data (efx_export.py). Install into the player (PowerShell):\n"
-                "  $d = 'D:\\Programs\\Projects\\sifas-remaster-dev\\unity\\Build\\ArcadeOutfits\\_efx'\n"
+                "  $d = '<this repo>\\unity\\Build\\ArcadeOutfits\\_efx'\n"
                 "  New-Item -ItemType Directory -Force $d | Out-Null\n"
                 "  Copy-Item '%s\\*' $d -Exclude INSTALL.txt -Force\n"
                 "Check: the player log shows '[ARCEFX] ...\\_efx\\efx.json: %d effects, %d outfits'.\n"

@@ -46,7 +46,7 @@ public static class UiDeckPopups
         BackKey = press;
     }
 
-    static void Closed() { Current = null; BackKey = null; }
+    static void Closed() { Current = null; BackKey = null; stagePick = null; setPick = null; stageTiles.Clear(); stageSections.Clear(); }
 
     static UiTree Content(UiTree ft, string screen)
     {
@@ -244,7 +244,7 @@ public static class UiDeckPopups
     //    "This song's stages", then the rest under "Other arcade stages" (static stage: no show without the song's cues).
     // User 12-09: every section header opens / closes its section (all start closed); a SIFAS song with arcade data also gets
     // the other arcade stages (no light show), and the arcade sections come before the other songs' SIFAS stages.
-    public class StageEntry { public string dir, song, thumb; public int group, liveId; }   // thumb: the MV row's stage_thumbnail (ui data path)
+    public class StageEntry { public string dir, song, thumb; public int group, liveId; }   // thumb: the played stage's picture (SongSelectUi.StageThumb; ui data path)
     public static List<StageEntry> StageList()
     {
         var list = new List<StageEntry>();
@@ -255,7 +255,7 @@ public static class UiDeckPopups
             var mv = s.mvs.Where(m => m.S("kind") != "video").OrderBy(m => m.N("position")).LastOrDefault();
             var dir = mv != null ? mv.S("dir") : null;
             if (string.IsNullOrEmpty(dir) || !System.IO.File.Exists(System.IO.Path.Combine(System.IO.Path.Combine(MvApp.MvsDir, dir), "manifest.json"))) continue;
-            list.Add(new StageEntry { dir = dir, song = s.name, group = s.group, liveId = s.liveId, thumb = mv.S("stage_thumbnail") });
+            list.Add(new StageEntry { dir = dir, song = s.name, group = s.group, liveId = s.liveId, thumb = SongSelectUi.StageThumb(mv) });   // the picture of the stage it plays
         }
         return list.OrderBy(e => e.group).ThenBy(e => e.liveId).ToList();
     }

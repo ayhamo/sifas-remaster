@@ -45,6 +45,7 @@ Shader "Hidden/SifasMV/ArcMember"
         _SifRimP ("SIFAS member rim intensity, power", Vector) = (0, 1, 0, 0)
         _SifRimDir ("SIFAS member rim direction", Vector) = (0, 0, 0, 0)
         _ArcShId ("sShadowCastId (ArcShadow.cs)", Float) = 0
+        _SifSkinMatch ("SIFAS head skin match (rgb gain, w on)", Vector) = (1, 1, 1, 0)
     }
     SubShader
     {
@@ -65,6 +66,7 @@ Shader "Hidden/SifasMV/ArcMember"
             #include "ArcShadow.cginc"
             #include "ArcPoint.cginc"
             float _ArcShId;
+            float4 _SifSkinMatch;
             // the arcade's sampler for model textures: address CLAMP (mad texture record 01 01), filter 0x15 = trilinear
             Texture2D _MainTex, _SdwTex, _SpeTex, _LgtTex, _NrmTex, _MskTex, _EnvTex, _CellTex;
             SamplerState sampler_trilinear_clamp;
@@ -171,11 +173,27 @@ Shader "Hidden/SifasMV/ArcMember"
                 }
                 float4 col = T(_MainTex, i.uv) * _Mod;
                 if (_AlphaTest > 0.5 && !(col.a > _Cutoff)) discard;
-                float3 base = lit * col.rgb;
-                if (_FeatB.w > 0.5)
+                float3 base;
+                if (_SifSkinMatch.w > 0.5)
                 {
-                    float3 s = T(_SdwTex, i.uv).rgb;
-                    base *= lit * (1.0 - 2.0 * s) + 2.0 * s;
+                    // SIFAS head on arcade body (user report 12-21): match the arcade body skin's tone and lighting to the unlit
+                    // SIFAS face so there is no warm/yellow seam at the neck, while keeping subtle achromatic 3D shading + ArcShadow
+                    // and the shared SifLight() stage ambient/tint/rim below.
+                    float luma = dot(lit, float3(0.299, 0.587, 0.114));
+                    float refL = max(dot(saturate(_ArcAmb.rgb + _ArcCol0.rgb * 0.8 + _ArcCol1.rgb * 0.4), float3(0.299, 0.587, 0.114)), 0.5);
+                    float soft = lerp(0.85, 1.0, saturate(luma / refL));
+                    base = soft * (col.rgb * _SifSkinMatch.rgb);
+                    S = 0;
+                    env = 0;
+                }
+                else
+                {
+                    base = lit * col.rgb;
+                    if (_FeatB.w > 0.5)
+                    {
+                        float3 s = T(_SdwTex, i.uv).rgb;
+                        base *= lit * (1.0 - 2.0 * s) + 2.0 * s;
+                    }
                 }
                 float3 o = base + env;
                 if (_FeatB.y > 0.5)
@@ -183,7 +201,7 @@ Shader "Hidden/SifasMV/ArcMember"
                     // rim on the vertex normal: a = pow(1 - |V.n|, max(0.01, p.x)), r = lerp(1, base, p.z) a rimColour,
                     // f = ((1 - p.w)(1 - max(V.n, 0))^5 + p.w) p.y saturate(view normal y)
                     float vn = dot(V, i.n);
-                    float a = pow(max(1.0 - abs(vn), 0.0), max(0.01, _RimP.x));
+                    float a = pow(max(1.0 - abs(vn), 1e-5), max(0.01, _RimP.x));
                     float3 r = lerp(1.0, base, _RimP.z) * a * _RimC.rgb;
                     float q = 1.0 - max(vn, 0.0);
                     float f = ((1.0 - _RimP.w) * q * q * q * q * q + _RimP.w) * _RimP.y * saturate(mul((float3x3)UNITY_MATRIX_V, i.n).y);

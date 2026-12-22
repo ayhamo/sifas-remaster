@@ -59,7 +59,7 @@ public static class UiBuilder
         spriteMeta = MiniJson.ParseFile(sj) as Dictionary<string, object> ?? new Dictionary<string, object>();
         var fj = Path.Combine(exportDir, "fonts.json");
         fontMap = MiniJson.ParseFile(fj) as Dictionary<string, object> ?? new Dictionary<string, object>();
-        fallbackFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        fallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         if (Object.FindFirstObjectByType<EventSystem>() == null)
         {
             var es = new GameObject("EventSystem"); es.AddComponent<EventSystem>(); es.AddComponent<StandaloneInputModule>();

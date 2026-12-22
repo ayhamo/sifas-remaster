@@ -5,7 +5,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
+sys.path.insert(0, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
 from pac_list import parse_arc, unpack_cmp  # noqa: E402
 from iggy_bitmaps import bitmaps, to_image  # noqa: E402
 

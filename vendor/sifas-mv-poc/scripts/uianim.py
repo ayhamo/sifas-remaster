@@ -11,7 +11,7 @@ Writes library/ui/export/anim/<controller>.json:
    unresolved:[...]}
   type: Transform | RectTransform | CanvasGroup | GameObject | Script:<Namespace.Class>
 Run (throwaway container):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
     bash -c "pip install -q UnityPy==1.25.4 TypeTreeGeneratorAPI && python -I scripts/uianim.py"
 """
 import glob, json, math, os, struct, sys, zlib

@@ -58,8 +58,16 @@ namespace SifasDownload
         static ulong LoadKey()
         {
             string v = Environment.GetEnvironmentVariable("SIFAS_HCA_KEY");
-            string f = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "hca_key.txt");
-            if (string.IsNullOrEmpty(v) && File.Exists(f)) v = File.ReadAllText(f);
+            if (string.IsNullOrEmpty(v))
+            {
+                var dir = AppDomain.CurrentDomain.BaseDirectory;
+                for (int i = 0; i < 6 && !string.IsNullOrEmpty(dir); i++)
+                {
+                    var f = Path.Combine(dir, "hca_key.txt");
+                    if (File.Exists(f)) { v = File.ReadAllText(f); break; }
+                    dir = Path.GetDirectoryName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                }
+            }
             if (string.IsNullOrEmpty(v)) return 0;
             v = v.Trim();
             ulong k;

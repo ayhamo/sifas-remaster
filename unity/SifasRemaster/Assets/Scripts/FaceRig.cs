@@ -104,6 +104,7 @@ public static class FaceMerge
     public const string BrowSad = "ArcBrow.sad", BrowAnger = "ArcBrow.anger", BrowClip = "ArcBrow.";
     // member id -> clip -> [side 0 = x < 0, 1 = x > 0] -> bins (outwards, up, forwards) / brow spacing
     static Dictionary<int, Dictionary<int, Vector3[][]>> browProfiles;
+    public static void ResetBrowProfiles() { browProfiles = null; }
     static Dictionary<int, Vector3[][]> BrowProfiles(int memberId)
     {
         if (browProfiles == null)
@@ -119,7 +120,7 @@ public static class FaceMerge
                     try
                     {
                         int sid = int.Parse(f[1], inv), clip = int.Parse(f[2], inv), side = int.Parse(f[3], inv) > 0 ? 1 : 0, nb = int.Parse(f[4], inv);
-                        if (f.Length != 5 + 3 * nb) throw new System.FormatException(f.Length + " fields for " + nb + " bins");
+                        if (nb <= 0 || f.Length != 5 + 3 * nb) throw new System.FormatException(f.Length + " fields for " + nb + " bins");
                         var p = new Vector3[nb];
                         for (int b = 0; b < nb; b++) p[b] = new Vector3(float.Parse(f[5 + 3 * b], inv), float.Parse(f[6 + 3 * b], inv), float.Parse(f[7 + 3 * b], inv));
                         Dictionary<int, Vector3[][]> bc; if (!all.TryGetValue(sid, out bc)) all[sid] = bc = new Dictionary<int, Vector3[][]>();
@@ -128,8 +129,9 @@ public static class FaceMerge
                     }
                     catch (System.FormatException e) { throw new System.IO.InvalidDataException(file + " line " + ln + ": " + e.Message, e); }
                 }
+                browProfiles = all;
             }
-            browProfiles = all;
+            else return null;
         }
         Dictionary<int, Vector3[][]> r; return browProfiles.TryGetValue(memberId, out r) ? r : null;
     }
@@ -454,7 +456,7 @@ public class MemberFacial : MonoBehaviour
     static readonly bool NoBrowScale = ArcDance.Arg("-arcbrowscale") == "0";
     ArcFace arc;
     List<ArcClip> arcEye, arcMouth;
-    public static void ResetArc() { arcFace = null; ArcEyeLook.Nodes.Clear(); ArcEyeLook.HdNodes.Clear(); }   // per MV (MvPlayer): the setting or the song may change
+    public static void ResetArc() { arcFace = null; FaceMerge.ResetBrowProfiles(); ArcEyeLook.Nodes.Clear(); ArcEyeLook.HdNodes.Clear(); }   // per MV (MvPlayer): the setting or the song may change
     static void LoadArcFace()
     {
         if (arcFace != null) return;
@@ -664,6 +666,23 @@ public class MemberFacial : MonoBehaviour
         return t.name + " datas=" + (t.datas == null ? "null" : t.datas.Count + " clips=" + t.datas.Count(d => d.clip != null));
     }
 
+    static bool IsRinaFacial(TrackAsset t) => (t is MemberEyeTrack && ((MemberEyeTrack)t).isRinaFacial != 0) || (t is MemberLipSyncTrack && ((MemberLipSyncTrack)t).isRinaFacial != 0);
+    static IEnumerable<TrackAsset> FacialTracks(TimelineAsset timeline, int position) => timeline.GetOutputTracks()
+        .Where(t => (t is MemberEyeTrack || t is MemberLipSyncTrack) && t.parent is TrackAsset && ((TrackAsset)t.parent).name == "Member" + position);
+    // LiveDirector.ShouldUseRinaFacialTracks 0x2924ED4: head has mesh_facedots (board) && any Eye/LipSync track of the slot has isRinaFacial.
+    public static bool UseRinaTracks(TimelineAsset timeline, int position, bool board) => board && FacialTracks(timeline, position).Any(IsRinaFacial);
+    // LiveDirector.InitializeMemberHead 0x2924D04 -> SetupFacialTrackMute 0x29250D4, for every member slot: each Eye/LipSync track
+    // of the slot gets muted = isRinaFacial != useRina (the serialized flag is overwritten). Called before the graph is built: a
+    // muted track is not compiled, so it has no mixer and LiveMixerV2.Active hands its readers nothing. KAGAYAKI Don't forget!
+    // (12128) ships EyeRina / MouthRina muted, and its board stayed on the neutral face until 12-16; 12010 ships them unmuted.
+    // Returns the number of flags changed.
+    public static int SetupFacialTrackMute(TimelineAsset timeline, int position, bool board)
+    {
+        bool useRina = UseRinaTracks(timeline, position, board); int n = 0;
+        foreach (var t in FacialTracks(timeline, position)) { bool m = IsRinaFacial(t) != useRina; if (t.muted != m) { t.muted = m; n++; } }
+        return n;
+    }
+
     // partId: the member this slot has in the MV as made (before the custom deck); the arcade face (face_*.txt c<id>) is the
     // slot's part, like the arcade dance (ArcDance.PartId). 0 = the character's own id.
     public void Init(PlayableDirector director, TimelineAsset timeline, int position, SifasStubTypes.MemberFaceData data, Material headMaterial, string charaId, int partId = 0)
@@ -681,10 +700,7 @@ public class MemberFacial : MonoBehaviour
         Debug.Log(string.Format("[FACE] Member{0} using eye={1} mouth={2}", position, Describe(data.animationTableEye), Describe(data.animationTableMouth)));
         float weightRate = data.lipSync != null ? data.lipSync.weight : 1f;   // MemberFaceData.LipSync.Weight, used raw
         var group = "Member" + position;
-        // LiveDirector.ShouldUseRinaFacialTracks 0x2924ED4: head has mesh_facedots && any Eye/LipSync track of the slot has isRinaFacial.
-        // SetupFacialTrackMute 0x29250D4: track.muted = isRinaFacial != useRina (the serialized muted flag is overwritten).
-        bool useRina = board && timeline.GetOutputTracks().Any(t => t.parent is TrackAsset && ((TrackAsset)t.parent).name == group
-            && ((t is MemberEyeTrack && ((MemberEyeTrack)t).isRinaFacial != 0) || (t is MemberLipSyncTrack && ((MemberLipSyncTrack)t).isRinaFacial != 0)));
+        bool useRina = UseRinaTracks(timeline, position, board);   // the mutes were already set by SetupFacialTrackMute (MvPlayer)
         maskMode = board && !useRina;
         if (board) Debug.Log("[FACE] Member" + position + " Rina-chan Board: " + (useRina ? "Rina facial tracks (ForRinaTrack)" : "mask mode (LiveMemberAnimationMask)"));
         foreach (var t in timeline.GetOutputTracks())
@@ -1006,13 +1022,15 @@ public class MemberFacial : MonoBehaviour
     // not used on SIFAS clips.
     ArcEyeLook look;
     float arcYaw, arcPitch;
+    readonly Transform[] eyeArr = new Transform[1];
     void ArcGaze()
     {
         if (eyeRoot == null || look == null) return;
         float tgtYaw = 0f, tgtPitch = 0f;
         look.State(director.time);
         Vector3 p;
-        if (look.Target(new[] { eyeRoot }, out p)) look.Angles(eyeRoot, p, out tgtYaw, out tgtPitch);
+        eyeArr[0] = eyeRoot;
+        if (look.Target(eyeArr, out p)) look.Angles(eyeRoot, p, out tgtYaw, out tgtPitch);
         float a = look.Seeked ? 1f : ArcEyeLook.Alpha(look.rate, Time.deltaTime);   // a seek: at the target at once
         arcYaw += (tgtYaw - arcYaw) * a; arcPitch += (tgtPitch - arcPitch) * a;
         // LiveMemberEyeContact.CalcWeight @29987C4 on the angles (EyeContactLateUpdate applies gazeWeight)

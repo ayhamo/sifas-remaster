@@ -3,7 +3,7 @@
 Output: library/win/suits.json = {"<suit_id>": {"member_id", "model_hex", "files": [lib-relative bundle files]}}
 Only suits whose whole dependency closure exists under library/win/lib are listed. No network.
 
-Run: MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/suitindex.py
+Run: MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/suitindex.py
 """
 import json, os, sys
 

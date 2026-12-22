@@ -1,6 +1,6 @@
 # census of the outfit .mad materials over every chr/cNN/dNNN/dNNN.pac: shader names, flags, texture slots, param names
 import sys, struct, glob, collections, os
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts"))
 from arclib import G, tree
 from madlib import parse_mad
 sh, fl, slots, prms, wrap = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()

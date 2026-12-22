@@ -1014,6 +1014,12 @@ public partial class MvPlayer : MonoBehaviour
         unmute = tr => { if (tr is GroupTrack) { if (tr.muted) { tr.muted = false; unmuted++; } foreach (var c in tr.GetChildTracks()) unmute(c); } };
         foreach (var rt in timeline.GetRootTracks()) unmute(rt);
         if (unmuted > 0) Debug.Log("[MV] muted groups cleared (2018 Timeline ignores a group's mute): " + unmuted);
+        // SetupFacialTrackMute (LiveDirector.InitializeMemberHead 0x2924D04) for every member slot, before the graph is built:
+        // the Rina-chan Board's EyeRina / MouthRina tracks or the normal Eye / LipSync tracks, whatever the MV shipped
+        int facialMutes = 0;
+        foreach (var pos in memberRoots.Keys)
+            facialMutes += MemberFacial.SetupFacialTrackMute(timeline, pos, faces.Any(f => f.Key == pos && f.Value.board));
+        if (facialMutes > 0) Debug.Log("[MV] facial track mutes set (SetupFacialTrackMute): " + facialMutes);
         // Build the graph now: TimelinePlayable.CompileTrackList sorts every track's clips by start (TrackAsset.SortClips),
         // so the clip arrays the mixers read below are in mixer-input order, as in the game.
         director.RebuildGraph();

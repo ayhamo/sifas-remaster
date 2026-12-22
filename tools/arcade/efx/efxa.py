@@ -21,7 +21,7 @@ import struct
 import sys
 import zlib
 
-GAME = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+GAME = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 COMMON = GAME + "/common/common.pac.arcade"   # stock; the modded common.pac has the same 222 efxa (byte-identical)
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -503,7 +503,7 @@ def parse_efxa(b):
 
 
 def btx_png(btx, path):
-    sys.path.insert(0, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
+    sys.path.insert(0, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
     from tex2png import decode   # btx -> PIL image (formats 0/1/7/9/13/16), level 0
     decode(btx).save(path)
 

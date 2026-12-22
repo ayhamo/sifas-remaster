@@ -51,7 +51,7 @@ public static class ArcShade
 
     // the members' renderers of one outfit: index = .arch mesh index. Materials and textures made here go to made (ArcHd
     // destroys them with the outfit).
-    public static void Apply(string dir, List<KeyValuePair<int, Renderer>> rends, int slotNo, List<Object> made, string stem = "arcshade")
+    public static void Apply(string dir, List<KeyValuePair<int, Renderer>> rends, int slotNo, List<Object> made, string stem = "arcshade", bool headArc = true, Transform slot = null, Transform root = null)
     {
         if (shader == null) shader = Resources.Load<Shader>("Shaders/ArcMember") ?? Shader.Find("Hidden/SifasMV/ArcMember");
         if (shader == null || !shader.isSupported) { Debug.LogError("[ARCSHADE] no usable ArcMember shader, SIFAS materials kept"); return; }
@@ -74,6 +74,10 @@ public static class ArcShade
         if (furShader == null) furShader = Resources.Load<Shader>("Shaders/ArcFur") ?? Shader.Find("Hidden/SifasMV/ArcFur");
         // the per-member gMeshDir (on the outfit root, destroyed with it); none: mode-2 meshes stay on SIFAS
         var mdHost = meshDirLight != null ? ArcMeshDir.For(rends, slotNo) : null;
+        // SIFAS head on arcade body (user report 12-21): sample the SIFAS head's skin RGB once per member so body skin meshes
+        // match the SIFAS face instead of picking up warm arcade directional tint + a different base skin tone.
+        Color sifSkin = Color.clear;
+        if (!headArc && slot != null) sifSkin = SampleSifHeadSkin(slot, root);
         // the materials go on only after every record was read, and a record that does not read (a non-hex "b1c", ...) keeps
         // its mesh on the SIFAS material: no error here drops the outfit or leaves it half replaced
         var assign = new List<KeyValuePair<Renderer, Material>>();
@@ -124,6 +128,22 @@ public static class ArcShade
                 m.SetFloat("_Cull", (float)(r.dbl != 0 ?UnityEngine.Rendering.CullMode.Off : UnityEngine.Rendering.CullMode.Back));
                 var old = rend.sharedMaterial;
                 SifLight.Follow(old, m);
+                if (!headArc && IsBodySkinMesh(r))
+                {
+                    Vector3 gain = Vector3.one;
+                    if (sifSkin.a > 0.5f && old != null && old.mainTexture != null)
+                    {
+                        var arcSkin = SampleSkinRgb(old.mainTexture);
+                        if (arcSkin.a > 0.5f)
+                        {
+                            gain = new Vector3(
+                                Mathf.Clamp(sifSkin.r / Mathf.Max(arcSkin.r, 0.05f), 0.72f, 1.38f),
+                                Mathf.Clamp(sifSkin.g / Mathf.Max(arcSkin.g, 0.05f), 0.72f, 1.38f),
+                                Mathf.Clamp(sifSkin.b / Mathf.Max(arcSkin.b, 0.05f), 0.72f, 1.38f));
+                        }
+                    }
+                    m.SetVector("_SifSkinMatch", new Vector4(gain.x, gain.y, gain.z, 1f));
+                }
                 m.renderQueue = r.type == 2 ? 3000 : r.type == 1 ? 2450 : (old != null ? old.renderQueue : 2000);
                 if (r.type == 2) m.SetOverrideTag("RenderType", "Transparent");
                 Tex(m, "_SdwTex", dir, r.sdw, D(r.sh, 7) > 0, texs, made);
@@ -151,6 +171,81 @@ public static class ArcShade
         if (mdHost != null) mdHost.mats = mdMats.ToArray();
         if (furMats.Count > 0) { var fv = ArcFurVel.For(rends, slotNo); if (fv != null) fv.mats = furMats.ToArray(); }
         Debug.Log("[ARCSHADE] member " + slotNo + " " + Path.GetFileName(dir) + ": arcade shading on " + done + " meshes (" + md + " lightmap mode 2, " + nfur + " fur_simple), " + kept + " kept on the SIFAS material (no ll3model / fur pass, no lightmap), stage lights " + lightStage);
+    }
+
+    static readonly Dictionary<int, Color> skinRgbCache = new Dictionary<int, Color>();
+
+    static bool IsBodySkinMesh(Rec r)
+    {
+        var n = (r.name ?? "").ToLowerInvariant();
+        if (n.Contains("body")) return true;
+        var sdw = (r.sdw ?? "").ToLowerInvariant();
+        if (sdw.Contains("body_sdw") && !n.Contains("acce") && !n.Contains("tops") && !n.Contains("btms") && !n.Contains("ribbon") && !n.Contains("frill"))
+            if (n.Contains("leg") || n.Contains("arm") || n.Contains("hand") || n.Contains("foot") || n.Contains("neck") || n.Contains("skin")) return true;
+        return false;
+    }
+
+    static Color SampleSifHeadSkin(Transform slot, Transform root)
+    {
+        foreach (var r in slot.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null || (root != null && r.transform.IsChildOf(root))) continue;
+            var rn = r.name.ToLowerInvariant();
+            bool isFace = rn.Contains("face") || rn.Contains("head");
+            foreach (var m in r.sharedMaterials)
+            {
+                if (m == null || m.mainTexture == null) continue;
+                var mn = m.name.ToLowerInvariant();
+                if (!isFace && !mn.Contains("_head") && !mn.Contains("face")) continue;
+                if (mn.Contains("eye") || mn.Contains("hair") || mn.Contains("shadow")) continue;
+                var c = SampleSkinRgb(m.mainTexture);
+                if (c.a > 0.5f) return c;
+            }
+        }
+        return Color.clear;
+    }
+
+    static Color SampleSkinRgb(Texture tex)
+    {
+        if (tex == null) return Color.clear;
+        int id = tex.GetInstanceID();
+        Color cached;
+        if (skinRgbCache.TryGetValue(id, out cached)) return cached;
+        const int N = 64;
+        var rt = RenderTexture.GetTemporary(N, N, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        var prev = RenderTexture.active;
+        Texture2D tmp = null;
+        try
+        {
+            Graphics.Blit(tex, rt);
+            RenderTexture.active = rt;
+            tmp = new Texture2D(N, N, TextureFormat.RGBA32, false, false);
+            tmp.ReadPixels(new Rect(0, 0, N, N), 0, 0, false);
+            var px = tmp.GetPixels32();
+            var rs = new List<byte>(px.Length); var gs = new List<byte>(px.Length); var bs = new List<byte>(px.Length);
+            for (int k = 0; k < px.Length; k++)
+            {
+                byte r = px[k].r, g = px[k].g, b = px[k].b;
+                // light warm skin pixels; exclude dark hair/outlines, pure white eyes/teeth, and saturated clothing
+                if (r < 175 || g < 130 || b < 110) continue;
+                if (r > 246 && g > 246 && b > 246) continue;
+                if (r < g || r - b > 85) continue;
+                rs.Add(r); gs.Add(g); bs.Add(b);
+            }
+            if (rs.Count < 16) { skinRgbCache[id] = Color.clear; return Color.clear; }
+            rs.Sort(); gs.Sort(); bs.Sort();
+            int mid = rs.Count / 2;
+            var col = new Color(rs[mid] / 255f, gs[mid] / 255f, bs[mid] / 255f, 1f);
+            skinRgbCache[id] = col;
+            return col;
+        }
+        catch { return Color.clear; }
+        finally
+        {
+            RenderTexture.active = prev;
+            RenderTexture.ReleaseTemporary(rt);
+            if (tmp != null) Object.Destroy(tmp);
+        }
     }
 
     static Shader furShader;
@@ -274,6 +369,7 @@ public static class ArcShade
     {
         var req = ArcStageModel.On ? ArcStageModel.Requested : "";   // the same live replayed on another arcade stage: chosen again
         if (lightLive == ArcDance.LiveId && lightReq == req && lightStage != null) return lightsOk;
+        skinRgbCache.Clear();
         lightLive = ArcDance.LiveId; lightReq = req;
         var f = Path.Combine(ArcHd.OutfitDir, "arcshade_lights.json");
         string stage = null; float[] amb = null, md = null; var dirs = new List<float[]>();
@@ -514,7 +610,7 @@ public static class SifLight
         if (src == null || dst == null || !src.HasProperty(SAmb)) return;   // not an AS/Member material: dst keeps the neutral defaults
         pairs.Add(new KeyValuePair<Material, Material>(src, dst));
         if (!hooked) { Application.onBeforeRender += Arm; Camera.onPreCull += PreCull; hooked = true; }
-        Copy();
+        CopyOne(src, dst);
     }
 
     static int armed = -1;   // the frame whose copy is due (set in onBeforeRender, taken by that frame's first onPreCull)
@@ -526,18 +622,23 @@ public static class SifLight
         Copy();
     }
 
+    static void CopyOne(Material s, Material d)
+    {
+        d.SetColor(DAmb, s.GetColor(SAmb));
+        d.SetColor(DTint, s.HasProperty(STint) ? s.GetColor(STint) : Color.white);
+        bool rim = !rimOff && s.HasProperty(SRimI);
+        d.SetColor(DRimC, rim ? s.GetColor(SRimC) : Color.clear);
+        d.SetVector(DRimP, rim ? new Vector4(s.GetFloat(SRimI), s.GetFloat(SRimP), 0f, 0f) : new Vector4(0f, 1f, 0f, 0f));
+        d.SetVector(DRimD, rim ? s.GetVector(SRimD) : Vector4.zero);
+    }
+
     static void Copy()
     {
         for (int i = pairs.Count - 1; i >= 0; i--)
         {
             var s = pairs[i].Key; var d = pairs[i].Value;
             if (s == null || d == null) { pairs.RemoveAt(i); continue; }
-            d.SetColor(DAmb, s.GetColor(SAmb));
-            d.SetColor(DTint, s.HasProperty(STint) ? s.GetColor(STint) : Color.white);
-            bool rim = !rimOff && s.HasProperty(SRimI);
-            d.SetColor(DRimC, rim ? s.GetColor(SRimC) : Color.clear);
-            d.SetVector(DRimP, rim ? new Vector4(s.GetFloat(SRimI), s.GetFloat(SRimP), 0f, 0f) : new Vector4(0f, 1f, 0f, 0f));
-            d.SetVector(DRimD, rim ? s.GetVector(SRimD) : Vector4.zero);
+            CopyOne(s, d);
         }
     }
 }

@@ -38,6 +38,14 @@ Shader "SifasRemaster/MemberLight"
             Name "SHADE"
             Cull [_CullMode] ZWrite Off ZTest LEqual Offset -1, -1
             Blend DstColor Zero
+            Stencil
+            {
+                Ref 64
+                ReadMask 64
+                WriteMask 64
+                Comp NotEqual
+                Pass Replace
+            }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag
@@ -57,6 +65,14 @@ Shader "SifasRemaster/MemberLight"
             Name "LIGHT"
             Cull [_CullMode] ZWrite Off ZTest LEqual Offset -1, -1
             Blend One One
+            Stencil
+            {
+                Ref 32
+                ReadMask 32
+                WriteMask 32
+                Comp NotEqual
+                Pass Replace
+            }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

@@ -18,8 +18,8 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(3200)]   // after ArcShadow (3100) and RealShadows (1001)
 public class MemberShadowRecv : MonoBehaviour
 {
-    Transform members; Material mat; CommandBuffer cb, maskCb; Camera cam; Light maskLight; RenderTexture mask;
-    readonly List<Renderer> rends = new List<Renderer>(); readonly List<int> subs = new List<int>();   // one entry a drawn submesh
+    Transform members; Material mat, matOff; CommandBuffer cb, maskCb; Camera cam; Light maskLight; RenderTexture mask;
+    readonly List<Renderer> rends = new List<Renderer>(); readonly List<int> subs = new List<int>(); readonly List<bool> cullOff = new List<bool>();   // one entry a drawn submesh
     float nextScan; int mode = -1; string rigFor; bool face = CmdArgs.Value("-shadowface") == "1";
     static readonly int MaskId = Shader.PropertyToID("_MsrMask"), ModeId = Shader.PropertyToID("_MsrMode"), NOffId = Shader.PropertyToID("_MsrNOff");
     // the receiving point moves along the normal by nOff map texels (_ArcShTexel) before the lookup, so a surface no longer
@@ -35,7 +35,9 @@ public class MemberShadowRecv : MonoBehaviour
         var sh = Resources.Load<Shader>("Shaders/MemberShadowRecv");
         if (m == null || sh == null || !sh.isSupported) { Debug.LogWarning("[SHADOWS] outfit receive: no members or shader unsupported"); return; }
         var c = host.AddComponent<MemberShadowRecv>();
-        c.members = m; c.mat = new Material(sh) { hideFlags = HideFlags.DontSave };
+        c.members = m;
+        c.mat = new Material(sh) { hideFlags = HideFlags.DontSave }; c.mat.SetFloat("_CullMode", 2f);
+        c.matOff = new Material(sh) { hideFlags = HideFlags.DontSave }; c.matOff.SetFloat("_CullMode", 0f);
         c.cb = new CommandBuffer { name = "MemberShadowRecv" };
         c.maskCb = new CommandBuffer { name = "MemberShadowMask" };
     }
@@ -55,7 +57,7 @@ public class MemberShadowRecv : MonoBehaviour
     // audit 12-05 Part 2 #6). Unity draws material k with submesh k; a material past the last submesh draws the last one again.
     void Scan()
     {
-        rends.Clear(); subs.Clear();
+        rends.Clear(); subs.Clear(); cullOff.Clear();
         foreach (var r in members.GetComponentsInChildren<Renderer>(true))
         {
             if (!(r is SkinnedMeshRenderer || r is MeshRenderer) || MemberBlobs.IsBlob(r)) continue;
@@ -65,7 +67,7 @@ public class MemberShadowRecv : MonoBehaviour
             if (n == 0) continue;
             var mats = r.sharedMaterials;
             for (int k = 0; k < mats.Length; k++)
-                if (Want(mats[k], face)) { rends.Add(r); subs.Add(Mathf.Min(k, n - 1)); }
+                if (Want(mats[k], face)) { rends.Add(r); subs.Add(Mathf.Min(k, n - 1)); cullOff.Add(mats[k].HasProperty("_CullMode") && mats[k].GetFloat("_CullMode") < 0.5f); }
         }
         if (scanLogs < 1) { scanLogs++; Debug.Log("[SHADOWS] outfit receive: " + subs.Count + " submeshes on " + new HashSet<Renderer>(rends).Count + " renderers"); }
     }
@@ -77,8 +79,11 @@ public class MemberShadowRecv : MonoBehaviour
         rigFor = stage;
         Vector3 a, d0, c0, d1, c1;
         if (!ArcShade.CharRig(stage, out a, out d0, out c0, out d1, out c1)) { a = new Vector3(0.4f, 0.4f, 0.4f); d0 = Vector3.down; c0 = new Vector3(0.6f, 0.6f, 0.6f); d1 = Vector3.down; c1 = Vector3.zero; }
-        mat.SetVector("_MsrAmb", a); mat.SetVector("_MsrCol0", c0); mat.SetVector("_MsrDir0", d0.normalized);
-        mat.SetVector("_MsrCol1", c1); mat.SetVector("_MsrDir1", d1.sqrMagnitude > 1e-8f ? d1.normalized : Vector3.down);
+        foreach (var m in new[] { mat, matOff })
+        {
+            m.SetVector("_MsrAmb", a); m.SetVector("_MsrCol0", c0); m.SetVector("_MsrDir0", d0.normalized);
+            m.SetVector("_MsrCol1", c1); m.SetVector("_MsrDir1", d1.sqrMagnitude > 1e-8f ? d1.normalized : Vector3.down);
+        }
         Debug.Log("[SHADOWS] outfit receive: rig " + stage + " amb " + a.ToString("F3") + " light 0 " + c0.ToString("F3") + " " + d0.normalized.ToString("F3") + " light 1 " + c1.ToString("F3") + (face ? ", head included (-shadowface 1)" : ", head left out"));
     }
 
@@ -131,7 +136,7 @@ public class MemberShadowRecv : MonoBehaviour
         {
             var r = rends[k];
             if (r == null || !r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy || r.gameObject.layer == inv) continue;
-            cb.DrawRenderer(r, mat, subs[k], 0);
+            cb.DrawRenderer(r, cullOff[k] ? matOff : mat, subs[k], 0);
         }
     }
 
@@ -142,5 +147,6 @@ public class MemberShadowRecv : MonoBehaviour
         cb?.Release(); maskCb?.Release();
         if (mask != null) { mask.Release(); Destroy(mask); }
         if (mat != null) Destroy(mat);
+        if (matOff != null) Destroy(matOff);
     }
 }

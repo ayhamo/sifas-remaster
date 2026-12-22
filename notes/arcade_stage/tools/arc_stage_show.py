@@ -61,17 +61,17 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [(os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
+sys.path[:0] = [(__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
                 os.path.join(HERE, "..", "..", "arcade_test", "hd_chars", "scripts"),
                 os.path.join(HERE, "..", "..", "..", "tools", "arcade", "batch"),
-                (os.environ["ARCADE_ROOT"] + r"/stage_port")]
+                os.path.join(HERE, "..", "..", "..", "tools", "arcade", "stage_port")]   # the stage_port copy in this repo (12-13)
 from arcshade import walk  # noqa: E402
 from bmar_dump import chunks, parse  # noqa: E402
 from pac_list import parse_arc  # noqa: E402
 import btl  # noqa: E402
 import pac_syms  # noqa: E402
 
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 GIMMICK_TYPES = set(range(0xC9, 0xD5)) | {299}   # 299: gate2 rows (FUN_14012a8f0 -> FUN_14013f6e0)
 
 

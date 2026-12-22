@@ -5,7 +5,7 @@ UnityPy's TypeTreeGenerator (the APK files carry no typetrees; see library/ui_pr
 Writes /work/library/ui/export/{<Screen>.json, sprites/, sprites.json, textures/, textures.json,
        fonts/, fonts.json, materials.json, REPORT.md}.
 Run (throwaway container, nothing installed on the host):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/work") -w /work python:3.12-slim \
     bash -c "pip install -q UnityPy==1.25.4 TypeTreeGeneratorAPI && python -I scripts/uiexport.py [ScreenName ...]"
 """
 import collections, io, json, os, struct, sys

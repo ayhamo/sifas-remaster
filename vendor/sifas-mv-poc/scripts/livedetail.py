@@ -5,7 +5,7 @@ Images come only from packs already in data/packs (no network); the ones not cac
 live_detail.json "missing_images". Every rule is traced in library/ui_probe/live_detail_data.md (RVAs inline).
 
 Run (stdlib only; mvlib is imported for the DB handles, the asset index and decrypt):
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/livedetail.py
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/livedetail.py
 """
 import html, json, os, re, sys, time
 

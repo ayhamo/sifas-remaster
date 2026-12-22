@@ -15,7 +15,7 @@ import os
 import struct
 import sys
 
-sys.path[:0] = [(os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts")]
+sys.path[:0] = [(__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts")]
 import arclib  # noqa: E402
 
 

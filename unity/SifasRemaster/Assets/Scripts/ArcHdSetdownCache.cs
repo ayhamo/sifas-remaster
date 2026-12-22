@@ -135,7 +135,8 @@ public partial class ArcHd
         {
             Directory.CreateDirectory(dir);
             if (File.Exists(cf)) File.SetLastWriteTimeUtc(cf, System.DateTime.UtcNow);
-            var old = new DirectoryInfo(dir).GetFiles(stem + ".????????????.sd").Where(x => x.FullName != Path.GetFullPath(cf))
+            var cfName = Path.GetFileName(cf);
+            var old = new DirectoryInfo(dir).GetFiles(stem + ".????????????.sd").Where(x => !string.Equals(x.Name, cfName, System.StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(x => x.LastWriteTimeUtc).Skip(SdCacheSlots - 1);
             foreach (var x in old) try { x.Delete(); } catch (System.Exception e) { Debug.LogWarning("[ARCHD] setdown cache " + x.FullName + " not deleted: " + e.Message); }
         }

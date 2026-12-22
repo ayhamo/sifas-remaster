@@ -3,11 +3,11 @@ u32 file id, title*, phonetic*, u32 kind, ...; layout as lovelivePS4/stage_port/
 usage: .venv/Scripts/python.exe -I -X utf8 notes/arcade_stage/gen/stage_table.py
 Prints id -> stNNN file and title for every row."""
 import struct, sys
-sys.path[:0] = [(os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"), (os.environ["ARCADE_ROOT"] + r"/stage_port")]
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/tools/arcade/batch"))
+sys.path[:0] = [(__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"), (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade/stage_port")]
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade/batch"))
 import pac_syms
 
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 
 
 def table():
@@ -34,7 +34,7 @@ def song_table(out=None):
     import json, os
     here = os.path.dirname(os.path.abspath(__file__))
     borrowed = json.load(open(os.path.join(here, "..", "census", "songs.json"), encoding="utf-8"))["borrowed"]
-    cat = json.load(open((os.environ["ARCADE_ROOT"] + r"/viewer/SIFAC-MVViewer/data/catalog.json"), encoding="utf-8"))
+    cat = json.load(open((__import__("os").environ["ARCADE_ROOT"] + r"/viewer/SIFAC-MVViewer/data/catalog.json"), encoding="utf-8"))
     rows = table()
     files = {r["id"]: "st%03d" % r["file"] for r in rows}
     # stage 0: no stage of its own; the player picks one of the stage table rows of the song's kind (row +0x18: 0 mu's, 1 Aqours,

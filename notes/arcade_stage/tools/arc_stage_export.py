@@ -42,14 +42,14 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [(os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
+sys.path[:0] = [(__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
                 os.path.join(HERE, "..", "..", "arcade_test", "hd_chars", "scripts")]
 from arcshade import parse_mad, walk  # noqa: E402
 from bmar_dump import chunks, layout, local_matrix, parse  # noqa: E402
 from pac_list import parse_arc  # noqa: E402
 from tex2png import decode, FORMATS, level_size  # noqa: E402
 
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 M = np.array([[-1.0, 0, 0], [0, 0, 1], [0, -1, 0]])   # Z-up model space -> Unity (hd_export.py)
 W2U = np.array([-1.0, 1.0, 1.0])                       # arcade Y-up world -> Unity: X mirror (light directions / positions)
 

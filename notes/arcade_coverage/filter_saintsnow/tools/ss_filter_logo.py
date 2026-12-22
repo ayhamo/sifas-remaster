@@ -21,7 +21,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
-sys.path[:0] = [os.path.join(ROOT, "tools", "arcade", "efx"), (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")]
+sys.path[:0] = [os.path.join(ROOT, "tools", "arcade", "efx"), (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools")]
 import efxa  # noqa: E402
 from tex2png import decode  # noqa: E402
 

@@ -8,10 +8,10 @@ import os, struct, sys, collections
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "..", "..", "..", "tools", "arcade", "batch"),
                 os.path.join(HERE, "..", "..", "..", "arcade_test", "hd_chars", "scripts"),
-                (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
-                (os.environ["ARCADE_ROOT"] + r"/stage_port")]
+                (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"),
+                (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade/stage_port")]
 import pac_syms  # noqa: E402
-G = (os.environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
+G = (__import__("os").environ["ARCADE_ROOT"] + r"/Love Live! School idol festival ~after school ACTIVITY~")
 
 
 def cstr(p, o):

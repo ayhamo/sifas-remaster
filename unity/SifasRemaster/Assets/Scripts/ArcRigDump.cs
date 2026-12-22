@@ -170,6 +170,8 @@ public partial class ArcDance
     void OnDestroy()
     {
         if (focusOf == this) focusOf = null;   // ArcDance.FocusPoint (DOF auto-focus)
+        if (probeInst == this) probeInst = null;
+        foreach (var m in members) if (m.bakeEv != null) { try { m.bakeEv.WaitOne(); m.bakeEv.Close(); } catch { } m.bakeEv = null; }
         foreach (var kv in dumps)
         {   // each writer closed on its own: one failing Close used to leave the others open and the later members without a header
             CloseAll(kv.Value);

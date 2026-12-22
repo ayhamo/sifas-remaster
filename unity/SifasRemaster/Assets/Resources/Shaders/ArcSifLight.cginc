@@ -46,7 +46,7 @@ float3 SifLight(float3 c, float3 wp, float3 nWorld, bool rim)
         float3 n = mul((float3x3)UNITY_MATRIX_V, nWorld);
         float3 e = mul((float3x3)UNITY_MATRIX_V, _WorldSpaceCameraPos - wp);
         float3 v = normalize(e - _SifRimDir.xyz);
-        float r = exp2(log2(1.0 - saturate(dot(v, n))) * _SifRimP.y) * _SifRimC.a * _SifRimP.x;
+        float r = exp2(log2(max(1.0 - saturate(dot(v, n)), 1e-5)) * _SifRimP.y) * _SifRimC.a * _SifRimP.x;
         c += r * _SifRimC.rgb;
     }
     return max(c, 0.0);

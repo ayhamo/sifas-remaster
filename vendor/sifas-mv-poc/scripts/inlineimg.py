@@ -5,7 +5,7 @@ Only icons (Common/InlineImage/Icon/) whose pack is already in data/packs are wr
 
 Output: <root>/ui/data/inline/<name>.png and <root>/ui/data/inline.json {src: "inline/<name>.png"}
 Run:
-  MSYS_NO_PATHCONV=1 docker run --rm -v (os.environ["SIFAS_DEV"] + "/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/inlineimg.py
+  MSYS_NO_PATHCONV=1 docker run --rm -v (__import__("os").environ["SIFAS_DEV"] + r"/vendor/sifas-mv-poc:/w") python:3.12-slim python -I /w/scripts/inlineimg.py
 """
 import json, os, sqlite3, sys
 

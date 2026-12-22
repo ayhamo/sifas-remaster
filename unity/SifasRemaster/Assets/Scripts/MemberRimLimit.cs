@@ -51,12 +51,13 @@ public class MemberRimLimit
             heldShot = shot;
             if (diag != null && ArcDance.Arg("-arcdiag") != null) Debug.Log("[ARCRIM] " + diag + " " + string.Join(" ", rims.Select(h => h.m.name.Split(' ')[0] + "=" + h.m.GetFloat("_RimglightIntensity").ToString("F2") + "/" + h.m.GetFloat("_RimglightPower").ToString("F1")).ToArray()));
             foreach (var h in rims)
-            { h.c = h.m.GetColor(IdRimC); h.i = h.m.GetFloat(IdRimI); h.p = h.m.GetFloat(IdRimP); h.dir = h.m.GetVector(IdRimD); }
+            { if (h.m == null) continue; h.c = h.m.GetColor(IdRimC); h.i = h.m.GetFloat(IdRimI); h.p = h.m.GetFloat(IdRimP); h.dir = h.m.GetVector(IdRimD); }
         }
         else if (follow)
         {
             foreach (var h in rims)
             {
+                if (h.m == null) continue;
                 float i = h.m.GetFloat(IdRimI);
                 if (i == h.wi && h.m.GetColor(IdRimC) == h.c) continue;
                 h.c = h.m.GetColor(IdRimC); h.i = i; h.p = h.m.GetFloat(IdRimP); h.dir = h.m.GetVector(IdRimD);
@@ -64,6 +65,7 @@ public class MemberRimLimit
         }
         foreach (var h in rims)
         {
+            if (h.m == null) continue;
             float dist = float.MaxValue;
             foreach (var r in h.rs) if (r != null && r.enabled && r.gameObject.activeInHierarchy) dist = Mathf.Min(dist, Vector3.Distance(cam.transform.position, r.bounds.center));
             float k = dist == float.MaxValue ? 1f : Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(1.2f, 4f, dist));

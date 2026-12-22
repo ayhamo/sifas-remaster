@@ -1,6 +1,6 @@
 # show the .mad materials of an outfit pack: madshow.py c01 d004
 import sys, struct, json
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts"))
 from arclib import G, tree
 from madlib import parse_mad
 cc, od = sys.argv[1], sys.argv[2]

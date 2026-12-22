@@ -27,7 +27,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)).replace("\\", "/")
-MAIN = (os.environ["SIFAS_DEV"] + "")
+MAIN = (__import__("os").environ["SIFAS_DEV"] + r"")
 B = MAIN + "/notes/arcade_test/batch"
 HD = "--hd" in sys.argv[1:3]
 if HD: sys.argv.remove("--hd")

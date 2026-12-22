@@ -7,13 +7,25 @@
 // s: _MsrMode 1 Unity's screen-space shadow mask (RealShadows' light, copied after it is made), 2 the arcade map (ArcShadow).
 Shader "Hidden/SifasMV/MemberShadowRecv"
 {
+    Properties
+    {
+        _CullMode ("Cull", Float) = 2
+    }
     SubShader
     {
         Tags { "Queue" = "Geometry" }
         Pass
         {
-            ZWrite Off ZTest LEqual Cull Off Offset -1, -1
+            ZWrite Off ZTest LEqual Cull [_CullMode] Offset -1, -1
             Blend DstColor Zero
+            Stencil
+            {
+                Ref 128
+                ReadMask 128
+                WriteMask 128
+                Comp NotEqual
+                Pass Replace
+            }
             CGPROGRAM
             #pragma vertex vert
             #pragma fragment frag

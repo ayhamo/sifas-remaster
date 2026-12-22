@@ -2,8 +2,8 @@
 # material, its .mad passes (shader, textures, params) and mad state. usage: ef_probe.py [cNN dNNN]
 import sys, os, glob, struct
 import numpy as np
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts"))
-sys.path.insert(0, (os.environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts"))
+sys.path.insert(0, (__import__("os").environ["ARCADE_ROOT"] + r"/ref/love-live-sif-pc/repository/tools"))
 from arclib import G, tree
 from madlib import parse_mad
 from bmar_dump import parse

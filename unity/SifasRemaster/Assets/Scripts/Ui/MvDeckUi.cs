@@ -946,8 +946,7 @@ public class MvDeckUi : MonoBehaviour
         foreach (var s in deck)
         {
             if (IsArcadeMember(s.member)) { picks.Add(s.member + " (arcade member, kept)"); continue; }
-            if (s.member == RinaBoard.Member && RinaBoard.View == 2) { picks.Add(s.member + ":" + s.suit + " (board view 2, kept)"); continue; }
-            var l = RandomPool(s.member); if (l.Count > 1) l.Remove(s.suit);
+            var l = BoardOff(s.member) ? BoardOffPool(s.member) : RandomPool(s.member); if (l.Count > 1) l.Remove(s.suit);
             if (l.Count == 0) { picks.Add(s.member + ":" + s.suit + " (no local suit, kept)"); continue; }
             s.suit = sifasRnd.Pick("m" + s.member, l); picks.Add(s.member + ":" + s.suit);
         }
@@ -1439,6 +1438,17 @@ public class MvDeckUi : MonoBehaviour
     // T-shirts unless MvSettings.RandomTshirts and without the member's default outfit (members.json init_suit_master_id,
     // as DefaultSuit) unless MvSettings.RandomDefault; when that leaves nothing, every local outfit counts again
     internal static List<int> RandomPool(int member) { return RandomPool(member, MvSettings.RandomTshirts, MvSettings.RandomDefault); }
+    // Rina with the Rina-chan Board off (RinaBoard.View 2; tester 12-16: Random skipped her, the slot was kept): the random
+    // pick (Random Costumes / Random SIFAS) chooses among her suits with a board-off model on disk (m_suit_view row and its
+    // model local, as View2 / SuitLocal(view2) need), so the board stays off: RandomPool's suits that have one, else every
+    // local playable suit that has one. No arcade outfit for her there (the arcade has no Rina).
+    static bool BoardOff(int member) { return member == RinaBoard.Member && RinaBoard.View == 2; }
+    static bool HasBoardOff(int suit) { LoadMembers(); Dictionary<string, object> e; return suitsById.TryGetValue(suit, out e) && e.S("view2_model_asset_path") != null && SuitLocal(suit, true); }
+    internal static List<int> BoardOffPool(int member)
+    {
+        var p = RandomPool(member).Where(HasBoardOff).ToList();
+        return p.Count > 0 ? p : SuitsOf(member).Where(x => !IsNonPlayableSuit(x) && SuitLocal(x, false) && HasBoardOff(x)).ToList();
+    }
     internal static List<int> RandomPool(int member, bool tshirts, bool defaults)
     {
         var local = SuitsOf(member).Where(x => !IsNonPlayableSuit(x) && SuitLocal(x, false)).ToList();
@@ -1591,8 +1601,8 @@ public class MvDeckUi : MonoBehaviour
 
     // CUSTOM 4.2 "Random Costumes" (Customize tab, EditButton spot; hidden with -originalui): every member of the Custom deck
     // gets a random outfit among the member's playable suits that are LOCAL (never a download), a different one than now when
-    // the member has more than one; the deck is saved and shown, so it can still be edited. The Rina board view-2 slot keeps
-    // its suit.
+    // the member has more than one; the deck is saved and shown, so it can still be edited. Rina with the board off picks
+    // among her board-off suits (BoardOffPool).
     // TEST (UiTest ddump / darc / dclean): both decks as the screen has them, a slot's arcade outfit as the suit popup sets it
     // (saved under the -uitest keys only, KeyPrefix), and those test keys removed again
     public void LogDecks()
@@ -1613,11 +1623,11 @@ public class MvDeckUi : MonoBehaviour
         foreach (var s in deck)
         {
             if (IsArcadeMember(s.member)) { picks.Add(RandomGirlOutfit(s, costumeRnd)); continue; }
-            if (s.member == RinaBoard.Member && RinaBoard.View == 2) { picks.Add(s.member + ":" + s.suit + " (board view 2, kept)"); continue; }
             // CUSTOM (user 2026-11-20): the member's installed arcade outfits join the pool; picking one makes it this slot's
             // arcade outfit (saved with this live's Custom deck, A-10: not for every song), picking a SIFAS suit clears it
-            var local = RandomPool(s.member);
-            var arc = RandomArcPool(s.member); var cur = s.arc;
+            bool off = BoardOff(s.member);
+            var local = off ? BoardOffPool(s.member) : RandomPool(s.member);
+            var arc = off ? new List<string>() : RandomArcPool(s.member); var cur = s.arc;
             if (cur != null) arc.Remove(cur); else if (local.Count > 1) local.Remove(s.suit);
             int n = local.Count + arc.Count;
             if (n == 0) { picks.Add(s.member + ":" + s.suit + " (no local suit, kept)"); continue; }

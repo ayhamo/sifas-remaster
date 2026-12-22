@@ -1,6 +1,6 @@
 # dump every ll3model program variant of shader/sh_custom.pac (all groups, all keys) to notes/arcade_shading/shaders/<name>_<key>.asm
 import sys, os, struct
-sys.path.insert(0, (os.environ["SIFAS_DEV"] + "/notes/arcade_coverage/render/scripts"))
+sys.path.insert(0, (__import__("os").environ["SIFAS_DEV"] + r"/notes/arcade_coverage/render/scripts"))
 from shlib import archives, groups, variants, disasm
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shaders")
 os.makedirs(D, exist_ok=True)

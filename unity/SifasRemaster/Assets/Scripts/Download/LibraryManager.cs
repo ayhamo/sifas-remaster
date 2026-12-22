@@ -391,7 +391,7 @@ namespace SifasDownload
                         if (files != null) foreach (var f in files) refs.Add(f);
                     }
                 }
-            foreach (var files in ArcadeMvFiles().Values) foreach (var f in files) refs.Add(f);
+            foreach (var files in ArcadeMvFiles(bad).Values) foreach (var f in files) refs.Add(f);
             return refs;
         }
 
@@ -406,7 +406,8 @@ namespace SifasDownload
         /// <summary>The arcade-only songs' stand-in MVs (ArcadeMvDir/&lt;live&gt; with a manifest), folder -> the files of this
         /// library they reference (their donor's bundles, ResolveFile). A stand-in that cannot be read is left out with a log
         /// line: the song list skips it too (SongSelectUi.AddArcadeOnly).</summary>
-        public Dictionary<string, List<string>> ArcadeMvFiles()
+        public Dictionary<string, List<string>> ArcadeMvFiles() { return ArcadeMvFiles(null); }
+        Dictionary<string, List<string>> ArcadeMvFiles(List<string> bad)
         {
             var r = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
             if (string.IsNullOrEmpty(ArcadeMvDir) || !Directory.Exists(ArcadeMvDir)) return r;
@@ -414,7 +415,7 @@ namespace SifasDownload
             foreach (var d in Directory.GetDirectories(ArcadeMvDir))
             {
                 try { var files = ManifestFiles(d, mvs); if (files != null) r[d] = files; }
-                catch (Exception e) { Log("[DL] arcade stand-in " + d + " not read: " + e.Message); }
+                catch (Exception e) { if (bad != null) bad.Add(d + " (" + e.Message + ")"); else Log("[DL] arcade stand-in " + d + " not read: " + e.Message); }
             }
             return r;
         }
@@ -433,7 +434,7 @@ namespace SifasDownload
                 // the stand-in manifests' asset files are absolute Windows paths (D:\...\mvs\<donor>\..\..\lib\...): rooted on
                 // every OS, not only where Path.IsPathRooted knows drive letters (Linux build, user 12-13: every arcade-only song
                 // read as not downloaded and offered "Download Video Clip")
-                if (Path.IsPathRooted(rel) || (rel.Length > 2 && rel[1] == ':' && rel[2] == '\\') || rel.StartsWith("\\\\"))
+                if (Path.IsPathRooted(f) || Path.IsPathRooted(rel) || (rel.Length > 2 && rel[1] == ':' && rel[2] == '\\') || rel.StartsWith("\\"))
                 {
                     var key = "\\mvs\\" + donor + "\\";
                     int i = rel.LastIndexOf(key, StringComparison.OrdinalIgnoreCase);

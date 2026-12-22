@@ -32,7 +32,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stage_table
 
-V = (os.environ["ARCADE_ROOT"] + r"/viewer/SIFAC-MVViewer")
+V = (__import__("os").environ["ARCADE_ROOT"] + r"/viewer/SIFAC-MVViewer")
 TABLES = V + "/run/engine_tables.txt"
 CAT = V + "/data/catalog.json"
 

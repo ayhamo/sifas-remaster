@@ -30,7 +30,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
-sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "arcade", "efx"), (os.environ["ARCADE_ROOT"] + r"/stage_port")]
+sys.path[:0] = [HERE, os.path.join(ROOT, "tools", "arcade", "efx"), (__import__("os").environ["SIFAS_DEV"] + r"/tools/arcade/stage_port")]
 import arc_stage_export as ase  # noqa: E402
 import efx_export  # noqa: E402
 import efxa  # noqa: E402

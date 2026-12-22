@@ -6,7 +6,7 @@
 #   ArcadeMembers: a copy with the staged members.json (suit names)
 # usage: powershell -File testdata.ps1 setup|remove <build dir> <stage dir (notes/arcade_test/ss_hd)>
 param([string]$mode, [string]$build, [string]$stage)
-$I = "${SIFAS_DEV:?set SIFAS_DEV to this repository}\unity\Build"
+$I = "$env:SIFAS_DEV\unity\Build"
 $ss = @('91380', '91900', '91910', '91930', '91940')
 function Remove-Tree([string]$p) {
     # junctions first ($_.Delete() on items with a LinkType: the link only, never its target; setup makes them only one level
